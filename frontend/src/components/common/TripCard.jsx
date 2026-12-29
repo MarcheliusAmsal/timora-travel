@@ -66,11 +66,13 @@ export function TripCard({ trip, wishlisted = false, onToggleWishlist, className
       <div className="p-5 flex-1 flex flex-col">
         <div className="flex items-center justify-between gap-2 font-label text-label-md text-on-surface-muted mb-2">
           <span className="text-primary font-semibold">{trip.category}</span>
-          <span className="inline-flex items-center gap-1 text-ink tabular-nums">
-            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-            <span className="font-semibold">{trip.rating.toFixed(1)}</span>
-            <span className="text-on-surface-muted">({trip.reviewCount})</span>
-          </span>
+          {trip.reviewCount > 0 && (
+            <span className="inline-flex items-center gap-1 text-ink tabular-nums">
+              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+              <span className="font-semibold">{trip.rating.toFixed(1)}</span>
+              <span className="text-on-surface-muted">({trip.reviewCount})</span>
+            </span>
+          )}
         </div>
 
         <h3 className="font-headline text-[20px] leading-[28px] font-semibold text-ink mb-3">

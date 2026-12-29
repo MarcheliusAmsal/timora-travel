@@ -5,7 +5,17 @@ import { ScrollToTop } from '@/components/motion'
 import { WishlistProvider } from '@/context/WishlistContext'
 import { Home } from '@/pages/Home'
 import { OpenTrip } from '@/pages/OpenTrip'
-import { PlaceholderPage } from '@/pages/PlaceholderPage'
+import { OpenTripDetail } from '@/pages/OpenTripDetail'
+import { Guides } from '@/pages/Guides'
+import { Wishlist } from '@/pages/Wishlist'
+import { About } from '@/pages/About'
+import { Destinations } from '@/pages/Destinations'
+import { DestinationDetail } from '@/pages/DestinationDetail'
+import { GuideDetail } from '@/pages/GuideDetail'
+import { Booking } from '@/pages/Booking'
+import { Faq } from '@/pages/Faq'
+import { Terms } from '@/pages/Terms'
+import { NotFound } from '@/pages/NotFound'
 
 export default function App() {
   return (
@@ -16,97 +26,20 @@ export default function App() {
           <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
-          <Route
-            path="/destinasi"
-            element={
-              <PlaceholderPage
-                title="Destinasi Wisata NTT"
-                route="/destinasi"
-                description="Halaman indeks seluruh destinasi (Labuan Bajo, Kelimutu, Sumba, Alor, Kupang & Rote, Flores Tengah) siap dibangun mengikuti artboard Timora — Destinasi."
-              />
-            }
-          />
-          <Route
-            path="/destinasi/:slug"
-            element={
-              <PlaceholderPage
-                title="Detail Destinasi"
-                route="/destinasi/:slug"
-                description="Halaman detail destinasi (metadata akses, musim terbaik, daya tarik, tips lokal, serta paket open trip terkait) siap dibangun mengikuti artboard Timora — Detail Destinasi."
-              />
-            }
-          />
+          <Route path="/destinasi" element={<Destinations />} />
+          <Route path="/destinasi/:slug" element={<DestinationDetail />} />
           <Route path="/open-trip" element={<OpenTrip />} />
-          <Route
-            path="/open-trip/:slug"
-            element={
-              <PlaceholderPage
-                title="Detail Paket Open Trip"
-                route="/open-trip/:slug"
-                description="Halaman detail paket open trip (galeri, itinerary harian, fasilitas, info kapal, ulasan, dan pilihan peserta) siap dibangun mengikuti artboard Timora — Detail Open Trip."
-              />
-            }
-          />
-          <Route
-            path="/booking/:slug"
-            element={
-              <PlaceholderPage
-                title="Booking Open Trip"
-                route="/booking/:slug"
-                description="Halaman formulir pemesanan dengan footer compact siap dibangun mengikuti artboard Timora — Booking Trip."
-              />
-            }
-          />
-          <Route
-            path="/panduan"
-            element={
-              <PlaceholderPage
-                title="Panduan Wisata NTT"
-                route="/panduan"
-                description="Halaman indeks panduan lapangan, tips dasar, filter kategori, dan checklist siap dibangun mengikuti artboard Timora — Panduan Wisata NTT."
-              />
-            }
-          />
-          <Route
-            path="/panduan/:slug"
-            element={
-              <PlaceholderPage
-                title="Detail Panduan"
-                route="/panduan/:slug"
-                description="Halaman artikel panduan lengkap dengan daftar isi dan rekomendasi panduan lain siap dibangun mengikuti artboard Timora — Detail Panduan."
-              />
-            }
-          />
-          <Route
-            path="/wishlist"
-            element={
-              <PlaceholderPage
-                title="Wishlist Perjalanan"
-                route="/wishlist"
-                description="Halaman Wishlist (state berisi & state kosong) siap dibangun mengikuti artboard Timora - Wishlist dan Timora — Wishlist Kosong."
-              />
-            }
-          />
-          <Route
-            path="/tentang"
-            element={
-              <PlaceholderPage
-                title="Tentang Timora"
-                route="/tentang"
-                description="Halaman profil Timora, sumber data rute, catatan estimasi harga, dan etika wisata NTT siap dibangun mengikuti artboard Timora — Tentang Kami."
-              />
-            }
-          />
-          <Route
-            path="*"
-            element={
-              <PlaceholderPage
-                title="Halaman Tidak Ditemukan (404)"
-                route="*"
-                description="Maaf, halaman yang kamu cari tidak tersedia. Gunakan navigasi di atas atau kembali ke Beranda."
-              />
-            }
-          />
+          <Route path="/open-trip/:slug" element={<OpenTripDetail />} />
+          <Route path="/booking" element={<Booking />} />
+          <Route path="/booking/:slug" element={<Booking />} />
+          <Route path="/panduan" element={<Guides />} />
+          <Route path="/panduan/:slug" element={<GuideDetail />} />
+          <Route path="/wishlist" element={<Wishlist />} />
+          <Route path="/tentang" element={<About />} />
+          <Route path="/faq" element={<Faq />} />
+          <Route path="/syarat-ketentuan" element={<Terms mode="terms" />} />
+          <Route path="/kebijakan-privasi" element={<Terms mode="privacy" />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
         </Routes>
         </BrowserRouter>

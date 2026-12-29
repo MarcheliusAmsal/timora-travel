@@ -1,106 +1,36 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion'
+import {
+  ArrowRight,
   BadgeCheck,
   CalendarDays,
-  ChevronDown,
-  Compass,
-  MessageCircle,
+  CheckCircle2,
+  Clock,
+  Heart,
+  LayoutGrid,
+  List,
+  MapPin,
   RotateCcw,
+  Search,
+  ShieldCheck,
+  Star,
   Users,
+  X,
 } from 'lucide-react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { FadeInView, StaggerGrid, StaggerItem } from '@/components/motion'
-import { TripCard } from '@/components/common/TripCard'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { useWishlist } from '@/context/WishlistContext'
 import { trips } from '@/data/trips'
 import { schedules } from '@/data/schedules'
 import { cn, formatRupiah } from '@/lib/utils'
 
 const CINEMATIC_EASE = [0.22, 1, 0.36, 1]
-
-const REGION_OPTIONS = [
-  'Semua Wilayah',
-  'Labuan Bajo',
-  'Kelimutu & Ende',
-  'Sumba',
-  'Alor',
-  'Flores Tengah',
-  'Kupang & Rote',
-]
-
-const MONTH_OPTIONS = ['Semua Bulan', 'Januari', 'Februari', 'Maret', 'April']
-const DURATION_OPTIONS = ['Semua Durasi', '2H1N', '3H2N', '4H3N']
-const CATEGORY_OPTIONS = [
-  'Semua Kategori',
-  'Sailing / Island Hopping',
-  'Daratan & Budaya',
-  'Bawah Laut / Snorkeling',
-]
-const PRICE_OPTIONS = [
-  { label: 'Semua Harga', value: 'all' },
-  { label: 'Di bawah Rp 2 Jt', value: 'under-2m' },
-  { label: 'Rp 2 Jt – Rp 3,5 Jt', value: '2m-3.5m' },
-  { label: 'Di atas Rp 3,5 Jt', value: 'over-3.5m' },
-]
-
-const SCHEDULE_MONTH_TABS = ['Semua', 'Januari', 'Februari', 'Maret', 'April']
-
-const HOW_TO_JOIN_STEPS = [
-  {
-    number: '01',
-    title: 'Pilih Paket & Jadwal',
-    description:
-      'Tentukan destinasi, durasi, dan tanggal keberangkatan yang sesuai dengan kalender liburanmu.',
-  },
-  {
-    number: '02',
-    title: 'Amankan Kursi (DP)',
-    description:
-      'Konfirmasi ketersediaan kursi ke admin lalu amankan slot keberangkatan dengan uang muka ringan.',
-  },
-  {
-    number: '03',
-    title: 'Gabung Grup Peserta',
-    description:
-      'H-7 keberangkatan kamu akan masuk grup koordinasi untuk info titik kumpul, perlengkapan, dan perkenalan.',
-  },
-  {
-    number: '04',
-    title: 'Berangkat',
-    description:
-      'Temui pemandu lokal di titik kumpul yang disepakati dan nikmati perjalanan menyusuri NTT.',
-  },
-]
-
-const FAQ_ITEMS = [
-  {
-    id: 'faq-solo',
-    question: 'Apakah bisa ikut open trip jika daftar sendiri (solo traveler)?',
-    answer:
-      'Tentu bisa. Mayoritas peserta open trip Timora mendaftar secara individu (1 orang). Kamu akan langsung digabungkan ke dalam rombongan berkapasitas 8–14 peserta dengan pembagian kamar atau kabin yang nyaman sesuai jenis kelamin.',
-  },
-  {
-    id: 'faq-kuota',
-    question: 'Bagaimana jika kuota rombongan tidak penuh pada tanggal yang dipilih?',
-    answer:
-      'Paket berstatus Pasti Berangkat tetap jalan sesuai jadwal meski kuota tidak penuh tanpa biaya tambahan. Jika jadwal tertentu belum memenuhi kuota minimal, kamu bebas memilih pindah ke tanggal terdekat atau pengembalian DP 100%.',
-  },
-  {
-    id: 'faq-refund',
-    question: 'Bagaimana kebijakan pembatalan, refund, dan reschedule?',
-    answer:
-      'Reschedule jadwal gratis hingga H-14 sebelum keberangkatan. Untuk pembatalan lebih dari H-21, DP dikembalikan 50% atau dapat dialihkan ke peserta pengganti yang kamu tunjuk tanpa potongan.',
-  },
-  {
-    id: 'faq-include',
-    question: 'Apa saja yang sudah termasuk dan belum termasuk dalam harga paket?',
-    answer:
-      'Harga paket sudah termasuk transportasi lokal / kapal phinisi selama trip, penginapan, makan sesuai itinerary, tiket masuk wisata domestik, alat snorkeling (untuk rute bahari), dan pemandu lokal. Harga belum termasuk tiket pesawat dari kota asal menuju titik kumpul di NTT serta pengeluaran pribadi.',
-  },
-]
 
 const CATEGORY_PARAM_MAP = {
   sailing: 'Sailing / Island Hopping',
@@ -109,508 +39,1137 @@ const CATEGORY_PARAM_MAP = {
   snorkeling: 'Bawah Laut / Snorkeling',
 }
 
-function getInitialCategory(paramValue) {
-  if (!paramValue) return 'Semua Kategori'
-  return CATEGORY_PARAM_MAP[paramValue.toLowerCase()] || 'Semua Kategori'
+const TRUST_BADGES = [
+  { icon: BadgeCheck, label: 'Jadwal Pasti Berangkat' },
+  { icon: Users, label: 'Pemandu Lokal Berpengalaman' },
+  { icon: ShieldCheck, label: 'Kuota Terbatas & Nyaman' },
+  { icon: CheckCircle2, label: 'Transparan Tanpa Biaya Tersembunyi' },
+]
+
+const BEGINNER_STEPS = [
+  {
+    number: '01',
+    title: 'Pilih Destinasi & Tanggal',
+    description: 'Saring rute sesuai waktu luang dan preferensi perjalananmu.',
+  },
+  {
+    number: '02',
+    title: 'Cek Kuota & Fasilitas',
+    description: 'Lihat titik kumpul, sisa kursi, dan harga per orang secara jelas.',
+  },
+  {
+    number: '03',
+    title: 'Amankan Kursi / Simpan Dulu',
+    description: 'Klik Booking langsung atau simpan ke Wishlist untuk diskusi bareng teman.',
+  },
+]
+
+function parseDays(durationStr) {
+  if (typeof durationStr !== 'string') return 99
+  const match = durationStr.match(/(\d+)\s*H/i)
+  if (match && match[1]) {
+    const val = Number.parseInt(match[1], 10)
+    return Number.isFinite(val) ? val : 99
+  }
+  return 99
 }
 
-function getQuotaBadgeVariant(schedule) {
-  if (schedule.isFull) return 'error'
-  if (schedule.remainingSeats <= 3) return 'warning'
-  return 'soft'
+function getQuotaStyle(status, remainingSeats, isFull) {
+  if (isFull || status === 'Penuh' || remainingSeats === 0) {
+    return {
+      label: 'Penuh',
+      badgeClass: 'bg-slate-900/70 text-white border-white/25',
+      barClass: 'bg-slate-400',
+    }
+  }
+  if (
+    (typeof remainingSeats === 'number' && remainingSeats <= 3) ||
+    status === 'Sisa 3 Kursi' ||
+    status === 'Terbatas'
+  ) {
+    return {
+      label:
+        typeof remainingSeats === 'number'
+          ? `Sisa ${remainingSeats} Kursi`
+          : status || 'Kuota Terbatas',
+      badgeClass: 'bg-amber-50/92 text-amber-800 border-amber-200/90',
+      barClass: 'bg-amber-500',
+    }
+  }
+  return {
+    label: status === 'Favorit' ? 'Favorit • Tersedia' : status || 'Tersedia',
+    badgeClass: 'bg-emerald-50/92 text-emerald-800 border-emerald-200/90',
+    barClass: 'bg-primary',
+  }
 }
 
 export function OpenTrip() {
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const shouldReduceMotion = useReducedMotion()
   const { isWishlisted, toggleWishlist } = useWishlist()
 
-  const [region, setRegion] = useState('Semua Wilayah')
-  const [month, setMonth] = useState('Semua Bulan')
-  const [duration, setDuration] = useState('Semua Durasi')
-  const [category, setCategory] = useState(() =>
-    getInitialCategory(searchParams.get('kategori')),
+  const [isMobile, setIsMobile] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return window.matchMedia('(max-width: 767px)').matches
+  })
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)')
+    const onChange = (event) => setIsMobile(event.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  const heroParallaxRef = useRef(null)
+  const scheduleBackdropRef = useRef(null)
+  const resultsRef = useRef(null)
+  const scheduleSectionRef = useRef(null)
+
+  const disableParallax = shouldReduceMotion || isMobile
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroParallaxRef,
+    offset: ['start end', 'end start'],
+  })
+  const { scrollYProgress: scheduleScroll } = useScroll({
+    target: scheduleBackdropRef,
+    offset: ['start end', 'end start'],
+  })
+
+  const heroY = useTransform(heroScroll, [0, 1], disableParallax ? [0, 0] : [-28, 28])
+  const scheduleBgY = useTransform(
+    scheduleScroll,
+    [0, 1],
+    disableParallax ? [0, 0] : [-30, 30],
   )
-  const [priceRange, setPriceRange] = useState('all')
+
+  const safeTrips = useMemo(() => (Array.isArray(trips) ? trips : []), [])
+  const safeSchedules = useMemo(() => (Array.isArray(schedules) ? schedules : []), [])
+
+  const tripLookup = useMemo(() => {
+    const lookup = new Map()
+    for (const trip of safeTrips) {
+      if (trip?.id) lookup.set(trip.id, trip)
+    }
+    return lookup
+  }, [safeTrips])
+
+  const nearestScheduleByTrip = useMemo(() => {
+    const lookup = new Map()
+    for (const sch of safeSchedules) {
+      if (!sch?.tripId) continue
+      if (!lookup.has(sch.tripId)) {
+        lookup.set(sch.tripId, sch)
+      }
+    }
+    return lookup
+  }, [safeSchedules])
+
+  const regionOptions = useMemo(() => {
+    const unique = []
+    for (const trip of safeTrips) {
+      if (trip?.region && !unique.includes(trip.region)) {
+        unique.push(trip.region)
+      }
+    }
+    return ['Semua', ...unique]
+  }, [safeTrips])
+
+  const monthOptions = useMemo(() => {
+    const order = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
+    const seen = new Set()
+    for (const trip of safeTrips) {
+      if (Array.isArray(trip.months)) {
+        trip.months.forEach((m) => seen.add(m))
+      }
+    }
+    for (const sch of safeSchedules) {
+      if (sch.month) seen.add(sch.month)
+    }
+    const sorted = Array.from(seen).sort((a, b) => {
+      const ia = order.indexOf(a)
+      const ib = order.indexOf(b)
+      if (ia === -1 && ib === -1) return a.localeCompare(b)
+      if (ia === -1) return 1
+      if (ib === -1) return -1
+      return ia - ib
+    })
+    return ['Semua Bulan', ...sorted]
+  }, [safeTrips, safeSchedules])
+
+  const durationOptions = useMemo(() => {
+    const unique = []
+    for (const trip of safeTrips) {
+      if (trip?.duration && !unique.includes(trip.duration)) {
+        unique.push(trip.duration)
+      }
+    }
+    unique.sort((a, b) => parseDays(a) - parseDays(b))
+    return ['Semua Durasi', ...unique]
+  }, [safeTrips])
+
+  const scheduleMonthTabs = useMemo(() => {
+    const tabs = []
+    for (const sch of safeSchedules) {
+      if (sch.month && !tabs.includes(sch.month)) {
+        tabs.push(sch.month)
+      }
+    }
+    return ['Semua', ...tabs]
+  }, [safeSchedules])
+
+  const rawQuery = searchParams.get('q') || ''
+  const rawRegion = searchParams.get('region') || searchParams.get('wilayah') || ''
+  const rawMonth = searchParams.get('month') || searchParams.get('bulan') || ''
+  const rawDuration = searchParams.get('duration') || searchParams.get('durasi') || ''
+  const rawCategory = searchParams.get('kategori') || searchParams.get('category') || ''
+
+  const activeRegion =
+    regionOptions.find((opt) => opt.toLowerCase() === rawRegion.trim().toLowerCase()) ||
+    'Semua'
+  const activeMonth =
+    monthOptions.find((opt) => opt.toLowerCase() === rawMonth.trim().toLowerCase()) ||
+    'Semua Bulan'
+  const activeDuration =
+    durationOptions.find(
+      (opt) => opt.toLowerCase() === rawDuration.trim().toLowerCase(),
+    ) || 'Semua Durasi'
+  const activeCategory =
+    CATEGORY_PARAM_MAP[rawCategory.trim().toLowerCase()] || rawCategory.trim()
+
+  const [draftQuery, setDraftQuery] = useState(rawQuery)
   const [sortBy, setSortBy] = useState('nearest')
-  const [scheduleMonth, setScheduleMonth] = useState('Semua')
-  const [openFaqId, setOpenFaqId] = useState(FAQ_ITEMS[0].id)
+  const [viewMode, setViewMode] = useState('cards')
+  const [scheduleMonthTab, setScheduleMonthTab] = useState('Semua')
+
+  const [lastSyncedQuery, setLastSyncedQuery] = useState(rawQuery)
+  if (lastSyncedQuery !== rawQuery) {
+    setLastSyncedQuery(rawQuery)
+    setDraftQuery(rawQuery)
+  }
+
+  const updateParams = (updates) => {
+    const next = new URLSearchParams(searchParams)
+    Object.entries(updates).forEach(([key, value]) => {
+      if (!value || value === 'Semua' || value === 'Semua Bulan' || value === 'Semua Durasi') {
+        next.delete(key)
+      } else {
+        next.set(key, value)
+      }
+    })
+    if (Object.prototype.hasOwnProperty.call(updates, 'region')) {
+      next.delete('wilayah')
+    }
+    if (Object.prototype.hasOwnProperty.call(updates, 'month')) {
+      next.delete('bulan')
+    }
+    if (Object.prototype.hasOwnProperty.call(updates, 'duration')) {
+      next.delete('durasi')
+    }
+    if (Object.prototype.hasOwnProperty.call(updates, 'kategori')) {
+      next.delete('category')
+    }
+    setSearchParams(next, { replace: true })
+  }
+
+  const handleQuickFinderSubmit = (event) => {
+    event.preventDefault()
+    updateParams({ q: draftQuery.trim() })
+    if (resultsRef.current) {
+      resultsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
+
+  const resetAllFilters = () => {
+    setDraftQuery('')
+    setSortBy('nearest')
+    setScheduleMonthTab('Semua')
+    setSearchParams({}, { replace: true })
+  }
 
   const filteredTrips = useMemo(() => {
-    const result = trips.filter((trip) => {
-      const matchRegion = region === 'Semua Wilayah' || trip.region === region
-      const matchMonth = month === 'Semua Bulan' || trip.months.includes(month)
-      const matchDuration = duration === 'Semua Durasi' || trip.duration === duration
-      const matchCategory = category === 'Semua Kategori' || trip.category === category
+    const q = rawQuery.trim().toLowerCase()
+    const cat = activeCategory.toLowerCase()
 
-      let matchPrice = true
-      if (priceRange === 'under-2m') matchPrice = trip.price < 2000000
-      else if (priceRange === '2m-3.5m')
-        matchPrice = trip.price >= 2000000 && trip.price <= 3500000
-      else if (priceRange === 'over-3.5m') matchPrice = trip.price > 3500000
-
-      return matchRegion && matchMonth && matchDuration && matchCategory && matchPrice
+    const list = safeTrips.filter((trip) => {
+      const matchRegion = activeRegion === 'Semua' || trip.region === activeRegion
+      const matchMonth =
+        activeMonth === 'Semua Bulan' ||
+        (Array.isArray(trip.months) && trip.months.includes(activeMonth))
+      const matchDuration =
+        activeDuration === 'Semua Durasi' || trip.duration === activeDuration
+      const matchCategory =
+        !cat || (trip.category && trip.category.toLowerCase().includes(cat))
+      const haystack = `${trip.title || ''} ${trip.region || ''} ${trip.category || ''} ${trip.summary || ''} ${trip.meetingPoint || ''}`.toLowerCase()
+      const matchQuery = !q || haystack.includes(q)
+      return matchRegion && matchMonth && matchDuration && matchCategory && matchQuery
     })
 
     if (sortBy === 'cheapest') {
-      return [...result].sort((a, b) => a.price - b.price)
+      return [...list].sort((a, b) => (a.price || 0) - (b.price || 0))
     }
-    if (sortBy === 'popular') {
-      return [...result].sort((a, b) => b.reviewCount - a.reviewCount)
+    if (sortBy === 'shortest') {
+      return [...list].sort((a, b) => parseDays(a.duration) - parseDays(b.duration))
     }
-    return result
-  }, [region, month, duration, category, priceRange, sortBy])
+    return list
+  }, [safeTrips, rawQuery, activeRegion, activeMonth, activeDuration, activeCategory, sortBy])
 
   const filteredSchedules = useMemo(() => {
-    if (scheduleMonth === 'Semua') return schedules
-    return schedules.filter((item) => item.month === scheduleMonth)
-  }, [scheduleMonth])
+    const q = rawQuery.trim().toLowerCase()
+    const cat = activeCategory.toLowerCase()
+    const effectiveMonth =
+      scheduleMonthTab !== 'Semua'
+        ? scheduleMonthTab
+        : activeMonth !== 'Semua Bulan'
+          ? activeMonth
+          : 'Semua'
+
+    const list = safeSchedules
+      .map((sch) => ({
+        ...sch,
+        trip: tripLookup.get(sch.tripId) || null,
+      }))
+      .filter((item) => {
+        const matchMonth =
+          effectiveMonth === 'Semua' || item.month === effectiveMonth
+        const matchRegion =
+          activeRegion === 'Semua' || item.trip?.region === activeRegion
+        const matchDuration =
+          activeDuration === 'Semua Durasi' || item.trip?.duration === activeDuration
+        const matchCategory =
+          !cat ||
+          (item.trip?.category && item.trip.category.toLowerCase().includes(cat))
+        const haystack = `${item.tripTitle || ''} ${item.meetingPoint || ''} ${item.month || ''} ${item.trip?.region || ''}`.toLowerCase()
+        const matchQuery = !q || haystack.includes(q)
+        return matchMonth && matchRegion && matchDuration && matchCategory && matchQuery
+      })
+
+    if (sortBy === 'cheapest') {
+      return [...list].sort((a, b) => (a.price || 0) - (b.price || 0))
+    }
+    if (sortBy === 'shortest') {
+      return [...list].sort(
+        (a, b) => parseDays(a.trip?.duration) - parseDays(b.trip?.duration),
+      )
+    }
+    return list
+  }, [
+    safeSchedules,
+    tripLookup,
+    scheduleMonthTab,
+    activeMonth,
+    activeRegion,
+    activeDuration,
+    activeCategory,
+    rawQuery,
+    sortBy,
+  ])
 
   const hasActiveFilter =
-    region !== 'Semua Wilayah' ||
-    month !== 'Semua Bulan' ||
-    duration !== 'Semua Durasi' ||
-    category !== 'Semua Kategori' ||
-    priceRange !== 'all' ||
-    sortBy !== 'nearest'
+    rawQuery.trim() !== '' ||
+    activeRegion !== 'Semua' ||
+    activeMonth !== 'Semua Bulan' ||
+    activeDuration !== 'Semua Durasi' ||
+    activeCategory !== '' ||
+    sortBy !== 'nearest' ||
+    scheduleMonthTab !== 'Semua'
 
-  const resetFilters = () => {
-    setRegion('Semua Wilayah')
-    setMonth('Semua Bulan')
-    setDuration('Semua Durasi')
-    setCategory('Semua Kategori')
-    setPriceRange('all')
-    setSortBy('nearest')
+  const handleViewModeChange = (mode) => {
+    setViewMode(mode)
+    if (mode === 'list' && scheduleSectionRef.current) {
+      window.setTimeout(() => {
+        scheduleSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }, 60)
+    }
   }
 
   return (
-    <div className="flex flex-col">
-      {/* 1. Editorial Page Header */}
-      <section className="bg-surface pt-10 pb-8 border-b border-outline-subtle/70">
-        <div className="max-w-7xl mx-auto px-6">
-          <FadeInView duration={0.5} className="flex flex-col gap-4 max-w-3xl">
-            <h1 className="font-display text-display-lg-mobile md:text-display-lg text-ink">
-              Jadwal Open Trip NTT
-            </h1>
-            <p className="font-body text-body-lg text-on-surface-muted text-pretty">
-              Keberangkatan rutin setiap minggu dengan sistem gabung rombongan bisa daftar sendiri
-              (solo traveler) maupun bersama teman.
-            </p>
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <Badge variant="soft" className="px-3.5 py-1.5">
-                <Users className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-                Bisa Daftar 1 Orang
-              </Badge>
-              <Badge variant="mist" className="px-3.5 py-1.5">
-                <BadgeCheck className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-                Pasti Berangkat
-              </Badge>
-              <Badge variant="outline" className="px-3.5 py-1.5 text-ink">
-                <CalendarDays className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-                Update Mingguan
-              </Badge>
-            </div>
-          </FadeInView>
+    <div className="bg-surface overflow-x-clip flex flex-col">
+      {/* 1. Inspiring Hero Banner + Floating Glass Quick Finder */}
+      <section
+        ref={heroParallaxRef}
+        className="relative w-full rounded-b-[2rem] md:rounded-b-[2.5rem] overflow-hidden bg-ink"
+      >
+        <div
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          aria-hidden="true"
+        >
+          <motion.img
+            src="/images/hero_padar_island.jpg"
+            alt=""
+            style={{
+              y: heroY,
+              scale: disableParallax ? 1.02 : 1.1,
+            }}
+            className="w-full h-full object-cover object-center will-change-transform"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/55 to-ink/80" />
         </div>
-      </section>
 
-      {/* 2. Filter Bar + Open Trip Catalog Grid */}
-      <section id="bar-filter" className="bg-surface pt-7 pb-14">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col gap-7">
-          <FadeInView duration={0.5} delay={0.05}>
-            <div className="rounded-xl bg-surface-card border border-outline-subtle p-4 md:p-5 shadow-[var(--shadow-coastal)] flex flex-col gap-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md text-on-surface-muted">
-                    Wilayah / Destinasi
-                  </span>
-                  <select
-                    value={region}
-                    onChange={(event) => setRegion(event.target.value)}
-                    className="w-full rounded-full border border-outline-subtle bg-surface px-3.5 py-2 font-body text-body-md text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
-                  >
-                    {REGION_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+        <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 pb-10 md:pt-16 md:pb-12 flex flex-col gap-7 md:gap-9">
+          <FadeInView duration={0.55} className="max-w-3xl flex flex-col gap-4">
+            <h1 className="font-display text-[32px] leading-[1.15] sm:text-[42px] md:text-[50px] font-bold text-white tracking-[-0.02em] text-balance">
+              Jelajahi Keajaiban NTT Tanpa Ribet Menyusun Rute
+            </h1>
 
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md text-on-surface-muted">
-                    Bulan Keberangkatan
-                  </span>
-                  <select
-                    value={month}
-                    onChange={(event) => setMonth(event.target.value)}
-                    className="w-full rounded-full border border-outline-subtle bg-surface px-3.5 py-2 font-body text-body-md text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
-                  >
-                    {MONTH_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+            <p className="font-body text-[15.5px] sm:text-[17px] leading-relaxed text-white/90 max-w-2xl">
+              Rute, penginapan, dan pemandu lokal sudah tertata rapi — kamu cukup pilih
+              tanggal, cek kuota, dan siap berangkat bersama rombongan.
+            </p>
+          </FadeInView>
 
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md text-on-surface-muted">Durasi</span>
-                  <select
-                    value={duration}
-                    onChange={(event) => setDuration(event.target.value)}
-                    className="w-full rounded-full border border-outline-subtle bg-surface px-3.5 py-2 font-body text-body-md text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
-                  >
-                    {DURATION_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+          {/* Glass Quick Finder inside normal document flow (zero negative margin collision) */}
+          <FadeInView duration={0.5} delay={0.08}>
+            <form
+              onSubmit={handleQuickFinderSubmit}
+              className="rounded-2xl md:rounded-3xl bg-white/88 backdrop-blur-xl border border-white/90 shadow-[0_14px_40px_rgba(15,40,75,0.16)] p-4 md:p-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+            >
+              <label className="md:col-span-5 flex flex-col gap-1.5">
+                <span className="font-label text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted px-1">
+                  Cari Destinasi / Trip
+                </span>
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={draftQuery}
+                    onChange={(event) => {
+                      setDraftQuery(event.target.value)
+                      if (event.target.value === '' && rawQuery !== '') {
+                        updateParams({ q: '' })
+                      }
+                    }}
+                    placeholder="Komodo, Kelimutu, Sumba, Alor..."
+                    className="w-full h-11 rounded-full bg-white border border-slate-200/90 pl-10 pr-4 font-body text-[14px] text-ink placeholder:text-ink-muted/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  />
+                </div>
+              </label>
 
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md text-on-surface-muted">Kategori</span>
-                  <select
-                    value={category}
-                    onChange={(event) => setCategory(event.target.value)}
-                    className="w-full rounded-full border border-outline-subtle bg-surface px-3.5 py-2 font-body text-body-md text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
-                  >
-                    {CATEGORY_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md text-on-surface-muted">
-                    Rentang Harga
-                  </span>
-                  <select
-                    value={priceRange}
-                    onChange={(event) => setPriceRange(event.target.value)}
-                    className="w-full rounded-full border border-outline-subtle bg-surface px-3.5 py-2 font-body text-body-md text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
-                  >
-                    {PRICE_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md text-on-surface-muted">Urutkan</span>
-                  <select
-                    value={sortBy}
-                    onChange={(event) => setSortBy(event.target.value)}
-                    className="w-full rounded-full border border-outline-subtle bg-surface px-3.5 py-2 font-body text-body-md text-ink focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
-                  >
-                    <option value="nearest">Terdekat</option>
-                    <option value="cheapest">Termurah</option>
-                    <option value="popular">Terpopuler</option>
-                  </select>
-                </label>
-              </div>
-
-              <div className="pt-3 border-t border-outline-subtle flex flex-wrap items-center justify-between gap-3">
-                <p className="font-label text-label-md text-on-surface-muted tabular-nums">
-                  Menampilkan <span className="font-semibold text-ink">{filteredTrips.length}</span>{' '}
-                  paket open trip tersedia
-                </p>
-
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  disabled={!hasActiveFilter}
-                  className="inline-flex items-center gap-1.5 font-label text-label-md text-primary hover:underline disabled:opacity-45 disabled:no-underline disabled:cursor-not-allowed cursor-pointer"
+              <label className="md:col-span-3 flex flex-col gap-1.5">
+                <span className="font-label text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted px-1">
+                  Bulan Berangkat
+                </span>
+                <select
+                  value={activeMonth}
+                  onChange={(event) => {
+                    setScheduleMonthTab('Semua')
+                    updateParams({ month: event.target.value })
+                  }}
+                  className="w-full h-11 rounded-full bg-white border border-slate-200/90 px-4 font-body text-[14px] text-ink focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 cursor-pointer"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Reset Filter</span>
+                  {monthOptions.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="md:col-span-2 flex flex-col gap-1.5">
+                <span className="font-label text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted px-1">
+                  Durasi
+                </span>
+                <select
+                  value={activeDuration}
+                  onChange={(event) => updateParams({ duration: event.target.value })}
+                  className="w-full h-11 rounded-full bg-white border border-slate-200/90 px-4 font-body text-[14px] text-ink focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                >
+                  {durationOptions.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="md:col-span-2">
+                <button
+                  type="submit"
+                  className="w-full h-11 rounded-full bg-primary hover:bg-primary-hover text-white font-label text-[14px] font-semibold shadow-sm transition-colors duration-150 inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>Cari Trip</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
-            </div>
+            </form>
           </FadeInView>
-
-          {filteredTrips.length === 0 ? (
-            <FadeInView className="rounded-xl bg-surface-card border border-outline-subtle p-10 text-center flex flex-col items-center gap-3 shadow-sm">
-              <Compass className="w-10 h-10 text-primary" aria-hidden="true" />
-              <h3 className="font-title text-title-lg text-ink">Belum ada paket yang cocok</h3>
-              <p className="font-body text-body-md text-on-surface-muted max-w-md">
-                Coba longgarkan pilihan wilayah, bulan, durasi, atau rentang harga untuk melihat
-                paket open trip lainnya.
-              </p>
-              <Button variant="secondary" onClick={resetFilters} className="mt-2">
-                Tampilkan Semua Paket
-              </Button>
-            </FadeInView>
-          ) : (
-            <StaggerGrid
-              key={`${region}-${month}-${duration}-${category}-${priceRange}-${sortBy}`}
-              staggerDelay={0.06}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-            >
-              {filteredTrips.map((trip) => (
-                <StaggerItem key={trip.id} className="h-full">
-                  <TripCard
-                    trip={trip}
-                    wishlisted={isWishlisted(trip.id)}
-                    onToggleWishlist={toggleWishlist}
-                    className="h-full"
-                  />
-                </StaggerItem>
-              ))}
-            </StaggerGrid>
-          )}
         </div>
       </section>
 
-      {/* 3. Monthly Departure Schedule Table */}
-      <section
-        id="jadwal-bulanan"
-        className="bg-surface-card py-14 border-y border-outline-subtle"
-      >
-        <div className="max-w-7xl mx-auto px-6 flex flex-col gap-7">
-          <FadeInView
-            duration={0.5}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-4"
-          >
-            <div className="flex flex-col gap-1.5">
-              <span className="font-script text-script-lg text-primary leading-none">
-                Kalender Keberangkatan
-              </span>
-              <h2 className="font-display text-headline-lg text-ink">Daftar Jadwal per Bulan</h2>
-            </div>
-
-            <div
-              className="flex flex-wrap items-center gap-2"
-              role="tablist"
-              aria-label="Filter bulan jadwal"
-            >
-              {SCHEDULE_MONTH_TABS.map((tab) => {
-                const isActive = tab === scheduleMonth
-                return (
-                  <button
-                    key={tab}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setScheduleMonth(tab)}
-                    className={cn(
-                      'rounded-full px-4 py-1.5 font-label text-label-md transition-colors duration-150 cursor-pointer',
-                      isActive
-                        ? 'bg-primary text-on-primary shadow-sm'
-                        : 'bg-surface border border-outline-subtle text-ink-muted hover:text-ink hover:border-primary/40',
-                    )}
-                  >
-                    {tab}
-                  </button>
-                )
-              })}
-            </div>
-          </FadeInView>
-
-          <FadeInView duration={0.5} delay={0.05}>
-            <div className="rounded-xl border border-outline-subtle overflow-hidden bg-surface-card shadow-[var(--shadow-coastal)]">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[760px] text-left border-collapse">
-                  <thead className="bg-surface-tint/75 border-b border-outline-subtle">
-                    <tr>
-                      <th className="py-3.5 px-5 font-label text-label-md font-semibold text-ink">
-                        Tanggal
-                      </th>
-                      <th className="py-3.5 px-5 font-label text-label-md font-semibold text-ink">
-                        Nama Trip
-                      </th>
-                      <th className="py-3.5 px-5 font-label text-label-md font-semibold text-ink">
-                        Titik Kumpul
-                      </th>
-                      <th className="py-3.5 px-5 font-label text-label-md font-semibold text-ink">
-                        Sisa Kuota
-                      </th>
-                      <th className="py-3.5 px-5 font-label text-label-md font-semibold text-ink text-right">
-                        Harga / Pax
-                      </th>
-                      <th className="py-3.5 px-5 font-label text-label-md font-semibold text-ink text-right">
-                        Aksi
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-outline-subtle">
-                    {filteredSchedules.map((row) => (
-                      <tr
-                        key={row.id}
-                        className="hover:bg-surface-hover/40 transition-colors duration-150"
-                      >
-                        <td className="py-4 px-5 font-body text-body-md text-ink whitespace-nowrap tabular-nums">
-                          {row.dateLabel}
-                        </td>
-                        <td className="py-4 px-5">
-                          <Link
-                            to={`/open-trip/${row.tripSlug}`}
-                            className="font-title text-[15px] font-semibold text-ink hover:text-primary transition-colors"
-                          >
-                            {row.tripTitle}
-                          </Link>
-                        </td>
-                        <td className="py-4 px-5 font-body text-body-md text-on-surface-muted">
-                          {row.meetingPoint}
-                        </td>
-                        <td className="py-4 px-5">
-                          <Badge variant={getQuotaBadgeVariant(row)}>{row.statusLabel}</Badge>
-                        </td>
-                        <td className="py-4 px-5 font-title text-[15px] font-semibold text-ink text-right whitespace-nowrap tabular-nums">
-                          {formatRupiah(row.price)}
-                        </td>
-                        <td className="py-4 px-5 text-right whitespace-nowrap">
-                          {row.isFull ? (
-                            <Button size="sm" disabled>
-                              Penuh
-                            </Button>
-                          ) : (
-                            <Link to={`/booking/${row.tripSlug}`}>
-                              <Button size="sm">Daftar</Button>
-                            </Link>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+      {/* Trust Micro-Badges Row */}
+      <section className="bg-white border-b border-slate-200/70">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {TRUST_BADGES.map((item) => {
+            const Icon = item.icon
+            return (
+              <div
+                key={item.label}
+                className="flex items-center gap-2.5 text-ink/90 font-label text-[13px] font-medium"
+              >
+                <Icon className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                <span>{item.label}</span>
               </div>
-            </div>
-          </FadeInView>
+            )
+          })}
         </div>
       </section>
 
-      {/* 4. Cara Ikut Open Trip Timora */}
-      <section className="bg-surface py-14">
-        <div className="max-w-7xl mx-auto px-6">
-          <FadeInView duration={0.5} className="flex flex-col gap-1.5 mb-10 max-w-2xl">
-            <span className="font-script text-script-lg text-primary leading-none">
-              Panduan Singkat
-            </span>
-            <h2 className="font-display text-headline-lg text-ink">Cara Ikut Open Trip Timora</h2>
-            <p className="font-body text-body-lg text-on-surface-muted">
-              Empat langkah sederhana dari memilih rute hingga berangkat bersama rombongan.
-            </p>
+      {/* 2. Beginner 3-Step Strip */}
+      <section className="bg-surface py-8 md:py-10">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-4">
+          <FadeInView duration={0.45}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-headline text-[20px] sm:text-[22px] font-bold text-ink">
+                Baru Pertama Ikut Open Trip?
+              </h2>
+              <span className="font-label text-[12.5px] text-ink-muted">
+                Cukup 3 langkah sederhana sebelum berangkat
+              </span>
+            </div>
           </FadeInView>
 
           <StaggerGrid
-            staggerDelay={0.07}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+            staggerDelay={0.05}
+            className="grid grid-cols-1 md:grid-cols-3 gap-4"
           >
-            {HOW_TO_JOIN_STEPS.map((step) => (
-              <StaggerItem key={step.number} className="h-full">
-                <article className="h-full rounded-xl bg-surface-card border border-outline-subtle p-6 shadow-[var(--shadow-coastal)] flex flex-col gap-4">
-                  <span className="w-11 h-11 rounded-full bg-surface-tint text-primary border border-outline-subtle inline-flex items-center justify-center font-display text-[18px] font-bold">
+            {BEGINNER_STEPS.map((step) => (
+              <StaggerItem key={step.number}>
+                <div className="h-full rounded-2xl bg-white/85 backdrop-blur-sm border border-slate-200/75 p-4 flex items-start gap-3.5 shadow-[0_4px_16px_rgba(15,40,75,0.03)]">
+                  <span className="w-8 h-8 rounded-full bg-primary text-white font-label text-[12px] font-bold flex items-center justify-center shrink-0 tabular-nums shadow-sm">
                     {step.number}
                   </span>
-                  <div className="flex flex-col gap-1.5">
-                    <h3 className="font-title text-title-md font-semibold text-ink">
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <h3 className="font-title text-[14.5px] font-semibold text-ink">
                       {step.title}
                     </h3>
-                    <p className="font-body text-body-md text-on-surface-muted leading-relaxed">
+                    <p className="font-body text-[13px] leading-relaxed text-on-surface-muted">
                       {step.description}
                     </p>
                   </div>
-                </article>
+                </div>
               </StaggerItem>
             ))}
           </StaggerGrid>
         </div>
       </section>
 
-      {/* 5. FAQ Open Trip NTT */}
-      <section id="faq" className="bg-surface-card py-14 border-t border-outline-subtle">
-        <div className="max-w-4xl mx-auto px-6">
-          <FadeInView duration={0.5} className="flex flex-col items-center text-center gap-1.5 mb-9">
-            <span className="font-script text-script-lg text-primary leading-none">
-              Pertanyaan Umum
-            </span>
-            <h2 className="font-display text-headline-lg text-ink">FAQ Open Trip NTT</h2>
-          </FadeInView>
-
-          <div className="flex flex-col gap-3">
-            {FAQ_ITEMS.map((item) => {
-              const isOpen = openFaqId === item.id
-              return (
-                <div
-                  key={item.id}
-                  className="rounded-xl border border-outline-subtle bg-surface-card overflow-hidden shadow-sm"
-                >
+      {/* 3. Sticky Compact Filter & View Toggle Bar */}
+      <div
+        ref={resultsRef}
+        className="sticky top-[60px] md:top-[68px] z-30 bg-white/88 backdrop-blur-lg border-y border-slate-200/75 shadow-[0_4px_18px_rgba(15,40,75,0.04)] scroll-mt-[68px]"
+      >
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex flex-col gap-2.5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            {/* One-click region pills (horizontal scroll on mobile) */}
+            <div
+              role="group"
+              aria-label="Filter wilayah open trip"
+              className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 -mx-1 px-1"
+            >
+              {regionOptions.map((region) => {
+                const isActive = activeRegion === region
+                return (
                   <button
+                    key={region}
                     type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaqId(isOpen ? null : item.id)}
-                    className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-surface-hover/40 transition-colors duration-150 cursor-pointer"
-                  >
-                    <span className="font-title text-title-md font-semibold text-ink">
-                      {item.question}
-                    </span>
-                    <ChevronDown
-                      className={cn(
-                        'w-5 h-5 text-primary shrink-0 transition-transform duration-200 ease-out',
-                        isOpen && 'rotate-180',
-                      )}
-                      aria-hidden="true"
-                    />
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -4 }}
-                        transition={{
-                          duration: shouldReduceMotion ? 0 : 0.22,
-                          ease: CINEMATIC_EASE,
-                        }}
-                        className="px-5 pb-5 pt-1 border-t border-outline-subtle/70"
-                      >
-                        <p className="font-body text-body-md text-on-surface-muted leading-relaxed">
-                          {item.answer}
-                        </p>
-                      </motion.div>
+                    aria-pressed={isActive}
+                    onClick={() => updateParams({ region })}
+                    className={cn(
+                      'whitespace-nowrap rounded-full px-3.5 py-1.5 font-label text-[12.5px] font-semibold border transition-colors duration-150 shrink-0 cursor-pointer',
+                      isActive
+                        ? 'bg-primary text-white border-primary shadow-sm'
+                        : 'bg-white text-ink-muted border-slate-200 hover:border-primary/40 hover:text-ink',
                     )}
-                  </AnimatePresence>
-                </div>
-              )
-            })}
+                  >
+                    {region}
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Right controls: Sort + View Mode + Reset */}
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <select
+                value={sortBy}
+                onChange={(event) => setSortBy(event.target.value)}
+                aria-label="Urutkan open trip"
+                className="h-9 rounded-full bg-white border border-slate-200 px-3.5 font-label text-[12.5px] font-medium text-ink focus:outline-none focus:border-primary cursor-pointer"
+              >
+                <option value="nearest">Jadwal Terdekat</option>
+                <option value="cheapest">Harga Terendah</option>
+                <option value="shortest">Durasi Singkat</option>
+              </select>
+
+              <div
+                role="group"
+                aria-label="Pilih mode tampilan"
+                className="inline-flex items-center rounded-full bg-slate-100 border border-slate-200/80 p-0.5"
+              >
+                <button
+                  type="button"
+                  aria-pressed={viewMode === 'cards'}
+                  onClick={() => handleViewModeChange('cards')}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-label text-[12px] font-semibold transition-colors cursor-pointer',
+                    viewMode === 'cards'
+                      ? 'bg-white text-primary shadow-sm'
+                      : 'text-ink-muted hover:text-ink',
+                  )}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Kartu</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={viewMode === 'list'}
+                  onClick={() => handleViewModeChange('list')}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-label text-[12px] font-semibold transition-colors cursor-pointer',
+                    viewMode === 'list'
+                      ? 'bg-white text-primary shadow-sm'
+                      : 'text-ink-muted hover:text-ink',
+                  )}
+                >
+                  <List className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Daftar Jadwal</span>
+                </button>
+              </div>
+
+              {hasActiveFilter && (
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="inline-flex items-center gap-1 font-label text-[12.5px] font-semibold text-primary hover:underline cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Reset Filter</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-[12.5px] font-label text-ink-muted">
+            <span className="tabular-nums">
+              Menampilkan{' '}
+              <strong className="text-ink font-semibold">
+                {viewMode === 'cards' ? filteredTrips.length : filteredSchedules.length}
+              </strong>{' '}
+              {viewMode === 'cards'
+                ? 'perjalanan siap berangkat'
+                : 'jadwal keberangkatan'}
+            </span>
+
+            {rawQuery.trim() !== '' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDraftQuery('')
+                  updateParams({ q: '' })
+                }}
+                className="inline-flex items-center gap-1 rounded-full bg-surface-tint text-primary border border-primary/20 px-2.5 py-0.5 text-[11.5px] font-semibold cursor-pointer"
+              >
+                <span>&ldquo;{rawQuery.trim()}&rdquo;</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
+
+            {activeCategory !== '' && (
+              <button
+                type="button"
+                onClick={() => updateParams({ kategori: '' })}
+                className="inline-flex items-center gap-1 rounded-full bg-surface-tint text-primary border border-primary/20 px-2.5 py-0.5 text-[11.5px] font-semibold cursor-pointer"
+              >
+                <span>{activeCategory}</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* 6. Private Trip CTA */}
-      <section id="private-trip-cta" className="bg-surface py-12">
-        <div className="max-w-7xl mx-auto px-6">
+      {/* 4. Section A — Popular Open Trip Cards Grid */}
+      <AnimatePresence mode="wait">
+        {viewMode === 'cards' && (
+          <motion.section
+            key="trip-cards-section"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.24, ease: CINEMATIC_EASE }}
+            className="bg-surface py-10 md:py-14"
+          >
+            <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-6">
+              {filteredTrips.length === 0 ? (
+                <div className="rounded-3xl bg-white/85 backdrop-blur-md border border-slate-200/80 p-8 sm:p-12 text-center shadow-[0_10px_30px_rgba(15,40,75,0.05)] flex flex-col items-center gap-4 max-w-2xl mx-auto">
+                  <div className="w-14 h-14 rounded-full bg-surface-tint border border-primary/15 flex items-center justify-center text-primary">
+                    <Search className="w-6 h-6" aria-hidden="true" />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <h3 className="font-headline text-[24px] font-bold text-ink">
+                      Belum ada paket yang cocok
+                    </h3>
+                    <p className="font-body text-[14.5px] text-on-surface-muted max-w-md">
+                      Coba ubah kata kunci, bulan keberangkatan, atau pilih salah satu
+                      wilayah populer di bawah ini.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="rounded-full bg-primary hover:bg-primary-hover text-white font-label text-[14px] font-semibold px-6 py-2.5 shadow-sm transition-colors cursor-pointer"
+                  >
+                    Reset Semua Filter
+                  </button>
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    {regionOptions.slice(1, 4).map((region) => (
+                      <button
+                        key={region}
+                        type="button"
+                        onClick={() => {
+                          setDraftQuery('')
+                          setSearchParams({ region }, { replace: true })
+                        }}
+                        className="rounded-full bg-slate-50 hover:bg-surface-tint border border-slate-200 hover:border-primary/30 px-3.5 py-1.5 font-label text-[12.5px] font-medium text-ink cursor-pointer transition-colors"
+                      >
+                        {region}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <StaggerGrid
+                  key={`${rawQuery}-${activeRegion}-${activeMonth}-${activeDuration}-${activeCategory}-${sortBy}`}
+                  staggerDelay={0.04}
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7"
+                >
+                  {filteredTrips.map((trip) => {
+                    const saved = isWishlisted(trip.id)
+                    const nearest = nearestScheduleByTrip.get(trip.id) || null
+                    const isFull = trip.status === 'Penuh' || Boolean(nearest?.isFull)
+                    const quota = getQuotaStyle(
+                      trip.status,
+                      nearest?.remainingSeats,
+                      isFull,
+                    )
+                    const bookingHref = nearest
+                      ? `/booking/${trip.slug}?jadwal=${encodeURIComponent(nearest.id)}`
+                      : `/booking/${trip.slug}`
+
+                    return (
+                      <StaggerItem key={trip.id} className="h-full">
+                        <article className="group h-full bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-[0_6px_24px_rgba(15,40,75,0.05)] hover:shadow-[0_14px_36px_rgba(15,40,75,0.10)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col">
+                          <div className="relative aspect-[16/10] overflow-hidden bg-surface-tint">
+                            <Link
+                              to={`/open-trip/${trip.slug}`}
+                              className="block w-full h-full"
+                              aria-label={`Lihat detail ${trip.title}`}
+                            >
+                              <img
+                                src={trip.image}
+                                alt={trip.imageAlt || trip.title}
+                                loading="lazy"
+                                className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                              />
+                              <span
+                                className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink/35 to-transparent"
+                                aria-hidden="true"
+                              />
+                            </Link>
+
+                            <span
+                              className={cn(
+                                'absolute top-3.5 left-3.5 inline-flex items-center rounded-full backdrop-blur-md border px-3 py-1 font-label text-[11.5px] font-semibold shadow-sm',
+                                quota.badgeClass,
+                              )}
+                            >
+                              {quota.label}
+                            </span>
+
+                            <motion.button
+                              type="button"
+                              whileTap={shouldReduceMotion ? undefined : { scale: 0.85 }}
+                              onClick={() => toggleWishlist(trip.id)}
+                              aria-pressed={saved}
+                              aria-label={
+                                saved
+                                  ? `Hapus ${trip.title} dari Wishlist`
+                                  : `Simpan ${trip.title} ke Wishlist`
+                              }
+                              className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 hover:bg-white backdrop-blur-md text-ink hover:text-primary flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+                            >
+                              <motion.span
+                                key={saved ? 'saved' : 'unsaved'}
+                                initial={shouldReduceMotion ? false : { scale: 0.72 }}
+                                animate={{ scale: 1 }}
+                                transition={{
+                                  type: 'spring',
+                                  stiffness: 460,
+                                  damping: 18,
+                                }}
+                                className="inline-flex"
+                              >
+                                <Heart
+                                  className={cn(
+                                    'w-4 h-4',
+                                    saved && 'text-primary fill-primary',
+                                  )}
+                                  aria-hidden="true"
+                                />
+                              </motion.span>
+                            </motion.button>
+                          </div>
+
+                          <div className="p-5 flex-1 flex flex-col gap-3">
+                            <div className="flex items-center justify-between gap-2 font-label text-[12px] text-ink-muted">
+                              <span className="text-primary font-semibold truncate">
+                                {trip.region} • {trip.duration}
+                              </span>
+                              {trip.reviewCount > 0 && trip.rating > 0 && (
+                                <span className="inline-flex items-center gap-1 text-ink shrink-0 tabular-nums">
+                                  <Star
+                                    className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="font-semibold">
+                                    {trip.rating.toFixed(1)}
+                                  </span>
+                                </span>
+                              )}
+                            </div>
+
+                            <h3 className="font-headline text-[19px] leading-snug font-bold text-ink line-clamp-2">
+                              <Link
+                                to={`/open-trip/${trip.slug}`}
+                                className="hover:text-primary transition-colors"
+                              >
+                                {trip.title}
+                              </Link>
+                            </h3>
+
+                            <div className="flex flex-col gap-1.5 font-body text-[13px] text-on-surface-muted">
+                              <p className="inline-flex items-center gap-2">
+                                <MapPin
+                                  className="w-3.5 h-3.5 text-primary shrink-0"
+                                  aria-hidden="true"
+                                />
+                                <span className="truncate">Start {trip.meetingPoint}</span>
+                              </p>
+                              <p className="inline-flex items-center gap-2">
+                                <CalendarDays
+                                  className="w-3.5 h-3.5 text-primary shrink-0"
+                                  aria-hidden="true"
+                                />
+                                <span className="truncate">
+                                  {nearest ? nearest.dateLabel : trip.scheduleSummary}
+                                </span>
+                              </p>
+                            </div>
+
+                            <div className="mt-auto pt-4 border-t border-slate-100 flex items-end justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="font-label text-[11px] text-ink-muted">
+                                  Mulai dari
+                                </p>
+                                <p className="font-title text-[18px] leading-tight font-bold text-primary tabular-nums">
+                                  {formatRupiah(trip.price)}
+                                  <span className="font-body text-[12px] font-normal text-ink-muted">
+                                    {' '}
+                                    /orang
+                                  </span>
+                                </p>
+                              </div>
+
+                              <div className="flex items-center gap-2 shrink-0">
+                                <Link
+                                  to={`/open-trip/${trip.slug}`}
+                                  className="font-label text-[13px] font-semibold text-ink-muted hover:text-primary px-2 py-2 transition-colors"
+                                >
+                                  Detail
+                                </Link>
+                                <Link
+                                  to={isFull ? `/open-trip/${trip.slug}` : bookingHref}
+                                  className={cn(
+                                    'inline-flex items-center justify-center rounded-full px-4 py-2 font-label text-[13px] font-semibold transition-colors shadow-sm',
+                                    isFull
+                                      ? 'bg-slate-200 text-slate-600 hover:bg-slate-300'
+                                      : 'bg-primary hover:bg-primary-hover text-white',
+                                  )}
+                                >
+                                  {isFull ? 'Penuh' : 'Booking'}
+                                </Link>
+                              </div>
+                            </div>
+                          </div>
+                        </article>
+                      </StaggerItem>
+                    )
+                  })}
+                </StaggerGrid>
+              )}
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
+
+      {/* 5. Section B — Upcoming Departure Schedules (Atmospheric Glassmorphism Band) */}
+      <section
+        id="jadwal-bulanan"
+        ref={(node) => {
+          scheduleBackdropRef.current = node
+          scheduleSectionRef.current = node
+        }}
+        className="relative w-full py-14 md:py-20 scroll-mt-[128px]"
+      >
+        <div
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          aria-hidden="true"
+        >
+          <motion.img
+            src="/images/dest_bukit_warinding.jpg"
+            alt=""
+            style={{
+              y: scheduleBgY,
+              scale: disableParallax ? 1.03 : 1.1,
+            }}
+            className="w-full h-full object-cover object-center opacity-[0.26] saturate-[0.85] will-change-transform"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-white via-white/75 to-white" />
+        </div>
+
+        <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-6">
           <FadeInView duration={0.5}>
-            <div className="rounded-xl bg-gradient-to-br from-surface-tint via-surface-tint/80 to-soft-mist/60 border border-outline-subtle p-8 md:p-10 shadow-[var(--shadow-coastal)] flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="max-w-2xl flex flex-col gap-2">
-                <span className="font-label text-label-md font-semibold text-primary uppercase tracking-[0.12em]">
-                  Alternatif Rombongan Sendiri
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-[11.5px] font-semibold uppercase tracking-[0.1em] text-primary">
+                  Kalender Keberangkatan
                 </span>
-                <h2 className="font-headline text-headline-lg text-ink">
-                  Ingin tanggal fleksibel khusus rombonganmu?
+                <h2 className="font-headline text-[26px] sm:text-[32px] leading-tight font-bold text-ink">
+                  Jadwal Keberangkatan Terdekat
                 </h2>
-                <p className="font-body text-body-md text-on-surface-muted">
-                  Untuk liburan keluarga, komunitas, atau rombongan kampus, kamu bisa memesan
-                  Private Trip dengan rute dan jadwal keberangkatan yang disesuaikan penuh.
+                <p className="font-body text-[14.5px] text-on-surface-muted">
+                  Pilih tanggal yang paling pas — status kuota diperbarui per batch
+                  keberangkatan.
                 </p>
               </div>
 
-              <a
-                href="https://wa.me/6281234567890?text=Halo%20Timora%2C%20saya%20ingin%20konsultasi%20Private%20Trip%20NTT"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover text-on-primary px-6 py-3 font-label text-label-lg font-semibold shadow-sm transition-colors duration-150 shrink-0"
+              {scheduleMonthTabs.length > 2 && (
+                <div
+                  role="tablist"
+                  aria-label="Filter bulan jadwal keberangkatan"
+                  className="flex flex-wrap items-center gap-1.5"
+                >
+                  {scheduleMonthTabs.map((tab) => {
+                    const isActive = scheduleMonthTab === tab
+                    return (
+                      <button
+                        key={tab}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setScheduleMonthTab(tab)}
+                        className={cn(
+                          'rounded-full px-3.5 py-1.5 font-label text-[12.5px] font-semibold border transition-colors cursor-pointer',
+                          isActive
+                            ? 'bg-primary text-white border-primary shadow-sm'
+                            : 'bg-white/80 backdrop-blur-sm text-ink-muted border-slate-200/80 hover:border-primary/40 hover:text-ink',
+                        )}
+                      >
+                        {tab}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          </FadeInView>
+
+          {filteredSchedules.length === 0 ? (
+            <div className="rounded-2xl bg-white/80 backdrop-blur-md border border-slate-200/75 p-8 text-center shadow-[0_6px_24px_rgba(15,40,75,0.05)] flex flex-col items-center gap-3">
+              <CalendarDays className="w-8 h-8 text-primary" aria-hidden="true" />
+              <p className="font-title text-[16px] font-semibold text-ink">
+                Tidak ada jadwal keberangkatan pada kombinasi filter ini
+              </p>
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="rounded-full bg-primary hover:bg-primary-hover text-white font-label text-[13px] font-semibold px-5 py-2 cursor-pointer transition-colors"
               >
-                <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                <span>Konsultasi Private Trip</span>
-              </a>
+                Tampilkan Semua Jadwal
+              </button>
+            </div>
+          ) : (
+            <StaggerGrid staggerDelay={0.04} className="flex flex-col gap-3.5">
+              {filteredSchedules.map((sch) => {
+                const trip = sch.trip
+                const maxQuota = trip?.maxQuota || 12
+                const remaining = typeof sch.remainingSeats === 'number' ? sch.remainingSeats : 0
+                const quotaPct = sch.isFull
+                  ? 100
+                  : Math.min(Math.max(((maxQuota - remaining) / maxQuota) * 100, 12), 95)
+                const quota = getQuotaStyle(sch.statusLabel, remaining, sch.isFull)
+                const bookingHref = `/booking/${sch.tripSlug}?jadwal=${encodeURIComponent(sch.id)}`
+
+                return (
+                  <StaggerItem key={sch.id}>
+                    <article className="bg-white/80 backdrop-blur-md border border-slate-200/75 rounded-2xl shadow-[0_6px_24px_rgba(15,40,75,0.05)] p-4 md:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center transition-all duration-200 hover:shadow-[0_10px_28px_rgba(15,40,75,0.08)]">
+                      {/* Thumbnail + Title + Region */}
+                      <div className="lg:col-span-4 flex items-center gap-3.5 min-w-0">
+                        <Link
+                          to={`/open-trip/${sch.tripSlug}`}
+                          className="w-20 h-14 rounded-xl overflow-hidden bg-surface-tint shrink-0 block"
+                        >
+                          <img
+                            src={trip?.image || '/images/dest_labuan_bajo.jpg'}
+                            alt={trip?.imageAlt || sch.tripTitle}
+                            loading="lazy"
+                            className="w-full h-full object-cover"
+                          />
+                        </Link>
+                        <div className="min-w-0 flex flex-col gap-1">
+                          {trip?.region && (
+                            <span className="w-fit inline-flex items-center rounded-full bg-surface-tint text-primary border border-primary/15 px-2.5 py-0.5 font-label text-[10.5px] font-semibold">
+                              {trip.region}
+                            </span>
+                          )}
+                          <h3 className="font-headline text-[16px] leading-snug font-bold text-ink line-clamp-2">
+                            <Link
+                              to={`/open-trip/${sch.tripSlug}`}
+                              className="hover:text-primary transition-colors"
+                            >
+                              {sch.tripTitle}
+                            </Link>
+                          </h3>
+                        </div>
+                      </div>
+
+                      {/* Date + Duration */}
+                      <div className="lg:col-span-2 flex flex-row lg:flex-col items-center lg:items-start gap-x-4 gap-y-1 text-[13px]">
+                        <span className="inline-flex items-center gap-1.5 font-title font-semibold text-ink">
+                          <CalendarDays className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+                          {sch.dateLabel}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 font-label text-[12px] text-ink-muted">
+                          <Clock className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+                          {trip?.duration || '3H2N'}
+                        </span>
+                      </div>
+
+                      {/* Meeting Point */}
+                      <div className="lg:col-span-2 flex items-center gap-1.5 font-body text-[13px] text-on-surface-muted min-w-0">
+                        <MapPin className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+                        <span className="truncate">{sch.meetingPoint}</span>
+                      </div>
+
+                      {/* Quota + Thin Progress Bar */}
+                      <div className="lg:col-span-2 flex flex-col gap-1.5">
+                        <div className="flex items-center justify-between gap-2 text-[12px] font-label">
+                          <span
+                            className={cn(
+                              'font-semibold',
+                              sch.isFull
+                                ? 'text-slate-500'
+                                : remaining <= 3
+                                  ? 'text-amber-700'
+                                  : 'text-ink',
+                            )}
+                          >
+                            {sch.statusLabel}
+                          </span>
+                          <span className="text-ink-muted tabular-nums">
+                            {remaining}/{maxQuota}
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
+                          <span
+                            style={{ width: `${quotaPct}%` }}
+                            className={cn('block h-full rounded-full', quota.barClass)}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Price + Actions */}
+                      <div className="lg:col-span-2 flex flex-wrap lg:flex-col items-center lg:items-end justify-between gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+                        <span className="font-title text-[16px] font-bold text-primary tabular-nums">
+                          {formatRupiah(sch.price)}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <Link
+                            to={`/open-trip/${sch.tripSlug}`}
+                            className="font-label text-[12.5px] font-semibold text-ink-muted hover:text-primary transition-colors"
+                          >
+                            Detail
+                          </Link>
+                          <Link
+                            to={sch.isFull ? `/open-trip/${sch.tripSlug}` : bookingHref}
+                            className={cn(
+                              'inline-flex items-center justify-center rounded-full px-4 py-1.5 font-label text-[12.5px] font-semibold transition-colors shadow-sm',
+                              sch.isFull
+                                ? 'bg-slate-200 text-slate-600 hover:bg-slate-300'
+                                : 'bg-primary hover:bg-primary-hover text-white',
+                            )}
+                          >
+                            {sch.isFull ? 'Penuh' : 'Booking'}
+                          </Link>
+                        </div>
+                      </div>
+                    </article>
+                  </StaggerItem>
+                )
+              })}
+            </StaggerGrid>
+          )}
+        </div>
+      </section>
+
+      {/* 6. Beginner Help Glass Banner */}
+      <section className="bg-white py-12 md:py-16 border-t border-slate-200/70">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+          <FadeInView duration={0.5}>
+            <div className="relative overflow-hidden rounded-3xl bg-surface-tint/65 border border-slate-200/80 shadow-[0_12px_36px_rgba(15,40,75,0.06)] p-7 sm:p-10 md:p-12">
+              <div
+                className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+                aria-hidden="true"
+              >
+                <img
+                  src="/images/dest_labuan_bajo.jpg"
+                  alt=""
+                  className="w-full h-full object-cover object-right opacity-[0.18] saturate-[0.9]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-white/55" />
+              </div>
+
+              <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="flex flex-col gap-2 max-w-xl">
+                  <span className="font-script text-[24px] leading-tight text-primary">
+                    Masih ragu memulai?
+                  </span>
+                  <h2 className="font-headline text-[26px] sm:text-[32px] leading-tight font-bold text-ink">
+                    Masih Bingung Memilih Rute Pertama?
+                  </h2>
+                  <p className="font-body text-[15px] leading-relaxed text-on-surface-muted">
+                    Pelajari rekomendasi musim terbaik, estimasi anggaran, dan daftar
+                    perlengkapan dari panduan pemula sebelum menentukan jadwalmu.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <Link
+                    to="/panduan"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover text-white font-label text-[14px] font-semibold px-6 py-3 shadow-sm transition-colors"
+                  >
+                    <span>Baca Panduan Pemula</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to="/destinasi"
+                    className="inline-flex items-center justify-center rounded-full bg-white/90 hover:bg-white border border-slate-200 text-ink font-label text-[14px] font-medium px-6 py-3 transition-colors"
+                  >
+                    Jelajahi Semua Destinasi
+                  </Link>
+                </div>
+              </div>
             </div>
           </FadeInView>
         </div>
@@ -618,5 +1177,3 @@ export function OpenTrip() {
     </div>
   )
 }
-
-export default OpenTrip

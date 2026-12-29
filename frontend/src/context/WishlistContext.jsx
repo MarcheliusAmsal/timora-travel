@@ -1,7 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { destinations } from '@/data/destinations'
+import { trips } from '@/data/trips'
 
 const STORAGE_KEY = 'timora_wishlist_ids'
 const DEFAULT_WISHLIST = ['dest-labuan-bajo', 'dest-pulau-padar']
+
+const VALID_WISHLIST_TOKENS = new Set([
+  ...destinations.flatMap((item) => [item.id, item.slug].filter(Boolean)),
+  ...trips.flatMap((item) => [item.id, item.slug].filter(Boolean)),
+])
 
 const WishlistContext = createContext(null)
 
@@ -9,11 +16,17 @@ export function WishlistProvider({ children }) {
   const [wishlistIds, setWishlistIds] = useState(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY)
-      if (!saved) return DEFAULT_WISHLIST
+      if (saved === null) return DEFAULT_WISHLIST
       const parsed = JSON.parse(saved)
-      return Array.isArray(parsed) ? parsed : DEFAULT_WISHLIST
+      if (!Array.isArray(parsed)) return []
+      return parsed.filter(
+        (item) =>
+          typeof item === 'string' &&
+          item.trim() !== '' &&
+          VALID_WISHLIST_TOKENS.has(item.trim()),
+      )
     } catch {
-      return DEFAULT_WISHLIST
+      return []
     }
   })
 

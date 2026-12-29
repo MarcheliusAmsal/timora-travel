@@ -142,4 +142,34 @@ export const trips = [
       'Liburan singkat menikmati ombak Pantai Nembrala, Bukit Mando’o, dan kuliner se’i khas Kupang.',
     gallery: ['/images/dest_kupang_rote.jpg'],
   },
+  {
+    id: 'trip-adonara-3h2n',
+    slug: '3h2n-explore-pasir-timbul-meko-adonara',
+    destinationId: 'dest-pasir-timbul-meko',
+    title: 'Explore Pasir Timbul Meko & Pantai Watotena (3H2M)',
+    region: 'Adonara',
+    duration: '3H2M',
+    category: 'Sailing / Island Hopping',
+    status: 'Pasti Berangkat',
+    rating: 0,
+    reviewCount: 0,
+    scheduleSummary: 'April – Oktober (Menyesuaikan Surut)',
+    months: ['April', 'Mei', 'Juni'],
+    meetingPoint: 'Bandara Gewayantana Larantuka / Pelabuhan Tobilota',
+    price: 1650000,
+    maxQuota: 12,
+    physicalLevel: 'Mudah',
+    image:
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Pasir_timbul_raja_ampat.jpg?width=1200',
+    imageAlt:
+      'Hamparan pasir putih timbul di tengah perairan biru-toska yang menggambarkan Pasir Timbul Meko, Adonara',
+    summary:
+      'Perjalanan 3 hari 2 malam menjelajahi Pasir Timbul Meko dengan perahu nelayan Suku Bajo, formasi batu vulkanik hitam di Pantai Watotena, serta kerajinan tenun ikat Kewatek Lamaholot.',
+    gallery: [
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Pasir_timbul_raja_ampat.jpg?width=1200',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Senja_di_Larantuka.jpg?width=1200',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Pink_Beach%2C_Padar_Island%2C_Komodo_National_Park%2C_Indonesia%2C_20250822_1108_2683.jpg?width=1200',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/South_coast_of_Flores_Island%2C_Indonesia%2C_20250824_1240_3138.jpg?width=1200',
+    ],
+  },
 ]

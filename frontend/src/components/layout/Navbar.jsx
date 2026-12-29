@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ChevronDown, ChevronUp, Heart, Menu, X } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { TimoraLogo } from '@/components/common/TimoraLogo'
 import { useWishlist } from '@/context/WishlistContext'
 import { cn } from '@/lib/utils'
@@ -9,25 +10,60 @@ const DESTINASI_MENU = [
   { label: 'Semua Destinasi', to: '/destinasi' },
   { label: 'Danau Kelimutu', to: '/destinasi/danau-kelimutu' },
   { label: 'Flores & Komodo', to: '/destinasi/labuan-bajo-komodo' },
+  { label: 'Adonara', to: '/destinasi/pasir-timbul-meko' },
   { label: 'Sumba & Alor', to: '/destinasi?wilayah=sumba' },
   { label: 'Kupang & Rote', to: '/destinasi?wilayah=kupang-rote' },
 ]
 
+const DROPDOWN_EASE = [0.22, 1, 0.36, 1]
+const HOVER_CLOSE_DELAY_MS = 150
+
 export function Navbar({ wishlistCount }) {
   const wishlist = useWishlist()
   const count = typeof wishlistCount === 'number' ? wishlistCount : wishlist.wishlistCount
-  const { pathname } = useLocation()
+  const shouldReduceMotion = useReducedMotion()
+  const { pathname, search } = useLocation()
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [mobileDestOpen, setMobileDestOpen] = useState(true)
   const [scrolled, setScrolled] = useState(false)
+  const [lastLocation, setLastLocation] = useState(`${pathname}${search}`)
   const dropdownRef = useRef(null)
+  const hoverCloseTimerRef = useRef(null)
+
+  const currentLocation = `${pathname}${search}`
+  if (lastLocation !== currentLocation) {
+    setLastLocation(currentLocation)
+    if (dropdownOpen) setDropdownOpen(false)
+    if (mobileOpen) setMobileOpen(false)
+  }
 
   const isDestinasiActive = pathname.startsWith('/destinasi')
   const isOpenTripActive = pathname.startsWith('/open-trip') || pathname.startsWith('/booking')
   const isPanduanActive = pathname.startsWith('/panduan')
 
+  const clearHoverCloseTimer = () => {
+    if (hoverCloseTimerRef.current !== null) {
+      window.clearTimeout(hoverCloseTimerRef.current)
+      hoverCloseTimerRef.current = null
+    }
+  }
+
+  const handleDropdownMouseEnter = () => {
+    clearHoverCloseTimer()
+    setDropdownOpen(true)
+  }
+
+  const handleDropdownMouseLeave = () => {
+    clearHoverCloseTimer()
+    hoverCloseTimerRef.current = window.setTimeout(() => {
+      setDropdownOpen(false)
+      hoverCloseTimerRef.current = null
+    }, HOVER_CLOSE_DELAY_MS)
+  }
+
   const closeMenus = () => {
+    clearHoverCloseTimer()
     setDropdownOpen(false)
     setMobileOpen(false)
   }
@@ -35,11 +71,13 @@ export function Navbar({ wishlistCount }) {
   useEffect(() => {
     function handleOutsideClick(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        clearHoverCloseTimer()
         setDropdownOpen(false)
       }
     }
     function handleEscape(event) {
       if (event.key === 'Escape') {
+        clearHoverCloseTimer()
         setDropdownOpen(false)
         setMobileOpen(false)
       }
@@ -47,6 +85,7 @@ export function Navbar({ wishlistCount }) {
     document.addEventListener('mousedown', handleOutsideClick)
     document.addEventListener('keydown', handleEscape)
     return () => {
+      clearHoverCloseTimer()
       document.removeEventListener('mousedown', handleOutsideClick)
       document.removeEventListener('keydown', handleEscape)
     }
@@ -87,38 +126,83 @@ export function Navbar({ wishlistCount }) {
             Beranda
           </NavLink>
 
-          <div ref={dropdownRef} className="relative h-full flex items-center">
+          <div
+            ref={dropdownRef}
+            onMouseEnter={handleDropdownMouseEnter}
+            onMouseLeave={handleDropdownMouseLeave}
+            className="relative h-full flex items-center"
+          >
             <button
               type="button"
               aria-expanded={dropdownOpen}
               aria-haspopup="true"
-              onClick={() => setDropdownOpen((prev) => !prev)}
+              onClick={() => {
+                clearHoverCloseTimer()
+                setDropdownOpen((prev) => !prev)
+              }}
               className={cn(desktopLinkClass(isDestinasiActive), 'gap-1.5 cursor-pointer')}
             >
               <span>Destinasi</span>
-              <ChevronDown
-                className={cn(
-                  'w-3.5 h-3.5 transition-transform duration-150 ease-out',
-                  dropdownOpen && 'rotate-180',
-                )}
+              <motion.span
+                animate={{ rotate: dropdownOpen ? 180 : 0 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0 : 0.22,
+                  ease: DROPDOWN_EASE,
+                }}
+                className="inline-flex items-center"
                 aria-hidden="true"
-              />
+              >
+                <ChevronDown className="w-3.5 h-3.5" />
+              </motion.span>
             </button>
 
-            {dropdownOpen && (
-              <div className="absolute left-0 top-full mt-2 w-52 rounded-xl bg-white/95 backdrop-blur-md border border-primary/15 shadow-lg py-2 z-50">
-                {DESTINASI_MENU.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={closeMenus}
-                    className="block px-4 py-2 text-[13.5px] font-medium text-ink hover:bg-surface-hover hover:text-primary transition-colors duration-150"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-            )}
+            <AnimatePresence>
+              {dropdownOpen && (
+                <motion.div
+                  initial={
+                    shouldReduceMotion
+                      ? { opacity: 1 }
+                      : { opacity: 0, y: -10, scale: 0.98 }
+                  }
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={
+                    shouldReduceMotion
+                      ? { opacity: 0, transition: { duration: 0.12 } }
+                      : {
+                          opacity: 0,
+                          y: -6,
+                          scale: 0.98,
+                          transition: { duration: 0.18, ease: DROPDOWN_EASE },
+                        }
+                  }
+                  transition={{ duration: shouldReduceMotion ? 0 : 0.24, ease: DROPDOWN_EASE }}
+                  className="absolute left-0 top-full pt-2 z-50 origin-top"
+                >
+                  <div className="w-52 rounded-xl bg-white/95 backdrop-blur-md border border-primary/15 shadow-lg py-2">
+                    {DESTINASI_MENU.map((item, index) => (
+                      <motion.div
+                        key={item.to}
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          duration: shouldReduceMotion ? 0 : 0.18,
+                          delay: shouldReduceMotion ? 0 : index * 0.03,
+                          ease: DROPDOWN_EASE,
+                        }}
+                      >
+                        <Link
+                          to={item.to}
+                          onClick={closeMenus}
+                          className="block px-4 py-2 text-[13.5px] font-medium text-ink hover:bg-surface-hover hover:text-primary transition-colors duration-150"
+                        >
+                          {item.label}
+                        </Link>
+                      </motion.div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           <Link to="/open-trip" className={desktopLinkClass(isOpenTripActive)}>
@@ -137,12 +221,16 @@ export function Navbar({ wishlistCount }) {
             className="relative inline-flex items-center justify-center w-10 h-10 rounded-full border border-ink-muted/25 bg-white/50 text-ink hover:border-primary hover:text-primary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Heart className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
-            <span
+            <motion.span
+              key={count}
               role="status"
+              initial={shouldReduceMotion ? false : { scale: 0.72 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 460, damping: 18 }}
               className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-white text-[11px] font-semibold leading-[18px] text-center shadow-sm tabular-nums"
             >
               {count}
-            </span>
+            </motion.span>
           </Link>
 
           <span className="hidden md:block h-5 w-px bg-primary/15" aria-hidden="true" />

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight,
@@ -11,6 +11,7 @@ import {
   Star,
 } from 'lucide-react'
 import { FadeInView, ParallaxSection, StaggerGrid, StaggerItem } from '@/components/motion'
+import { HeroCarousel } from '@/components/home/HeroCarousel'
 import { TripCard } from '@/components/common/TripCard'
 import { GuideCard } from '@/components/common/GuideCard'
 import { Button } from '@/components/ui/button'
@@ -22,33 +23,6 @@ import { testimonials } from '@/data/testimonials'
 import { cn } from '@/lib/utils'
 
 const CINEMATIC_EASE = [0.22, 1, 0.36, 1]
-
-const HERO_POSTCARDS = [
-  {
-    img: '/images/hero_padar_island.jpg',
-    alt: 'Panorama Pulau Padar di Labuan Bajo, NTT',
-    title: 'Pulau Padar & Komodo',
-    meta: 'Labuan Bajo, Flores Barat • 3H2M',
-    price: 'Mulai Rp 1,8jt',
-    to: '/destinasi/labuan-bajo-komodo',
-  },
-  {
-    img: '/images/dest_danau_kelimutu.jpg',
-    alt: 'Danau Kelimutu Tiga Warna di Ende, Flores',
-    title: 'Danau Kelimutu',
-    meta: 'Ende, Flores • 2H1M',
-    price: 'Mulai Rp 450rb',
-    to: '/destinasi/danau-kelimutu',
-  },
-  {
-    img: '/images/dest_laguna_weekuri.jpg',
-    alt: 'Laguna Weekuri di Sumba Barat Daya',
-    title: 'Laguna Weekuri',
-    meta: 'Sumba Barat Daya • 3H2M',
-    price: 'Mulai Rp 1,2jt',
-    to: '/destinasi/laguna-weekuri',
-  },
-]
 
 const WHY_TIMORA_STEPS = [
   {
@@ -113,10 +87,10 @@ function WishlistHeartButton({ saved, label, onClick, size = 'md', className }) 
 }
 
 export function Home() {
+  const navigate = useNavigate()
   const shouldReduceMotion = useReducedMotion()
   const { isWishlisted, toggleWishlist } = useWishlist()
 
-  const [activePostcard, setActivePostcard] = useState(0)
   const [heroSearch, setHeroSearch] = useState('')
   const [regionFilter, setRegionFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
@@ -132,14 +106,15 @@ export function Home() {
 
   const filteredDestinations = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
-    return homeDestinations.filter((item) => {
+    const pool = isFiltered ? destinations : homeDestinations
+    return pool.filter((item) => {
       const matchRegion = regionFilter === 'all' || item.filterRegion === regionFilter
       const matchCategory = categoryFilter === 'all' || item.filterCategory === categoryFilter
       const haystack = `${item.name} ${item.regionLabel} ${item.category} ${item.summary}`.toLowerCase()
       const matchQuery = !q || haystack.includes(q)
       return matchRegion && matchCategory && matchQuery
     })
-  }, [homeDestinations, regionFilter, categoryFilter, searchQuery])
+  }, [homeDestinations, isFiltered, regionFilter, categoryFilter, searchQuery])
 
   const heroCard = homeDestinations.find((item) => item.bentoSlot === 'hero')
   const stackCards = homeDestinations.filter((item) => item.bentoSlot === 'stack')
@@ -148,7 +123,6 @@ export function Home() {
 
   const featuredTrips = useMemo(() => trips.slice(0, 3), [])
   const featuredGuides = useMemo(() => guides.slice(0, 3), [])
-  const currentPostcard = HERO_POSTCARDS[activePostcard]
 
   const scrollToDestinations = () => {
     const target = document.getElementById('destinasi')
@@ -157,8 +131,8 @@ export function Home() {
 
   const handleHeroSearchSubmit = (event) => {
     event.preventDefault()
-    setSearchQuery(heroSearch)
-    scrollToDestinations()
+    const trimmed = heroSearch.trim()
+    navigate(trimmed ? `/open-trip?q=${encodeURIComponent(trimmed)}` : '/open-trip')
   }
 
   const handleHeroRegionTag = (region) => {
@@ -292,6 +266,7 @@ export function Home() {
                   { label: 'Flores', value: 'flores' },
                   { label: 'Sumba', value: 'sumba' },
                   { label: 'Alor', value: 'alor' },
+                  { label: 'Adonara', value: 'adonara' },
                 ].map((tag) => (
                   <button
                     key={tag.value}
@@ -305,96 +280,12 @@ export function Home() {
               </motion.div>
             </div>
 
-            {/* Right Column (7 cols): Interactive Layered Postcard Showcase */}
+            {/* Right Column (7 cols): Interactive 3-Card Upright Circular Carousel */}
             <motion.div
               {...mountMotion(0.2)}
-              className="lg:col-span-7 relative flex flex-col items-center justify-center py-4"
+              className="lg:col-span-7 relative flex flex-col items-center justify-center py-4 overflow-x-clip"
             >
-              <div className="relative w-full max-w-lg">
-                {/* Back Card Left: Danau Kelimutu */}
-                <button
-                  type="button"
-                  onClick={() => setActivePostcard(1)}
-                  aria-label="Lihat kartu pos Danau Kelimutu"
-                  className="hidden sm:block absolute -left-12 top-8 w-56 aspect-[4/3] rounded-lg overflow-hidden border-4 border-surface-card shadow-lg -rotate-12 hover:-rotate-6 hover:scale-105 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] bg-surface-tint cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <img
-                    src="/images/dest_danau_kelimutu.jpg"
-                    alt="Danau Kelimutu, Ende"
-                    className="w-full h-full object-cover"
-                  />
-                </button>
-
-                {/* Back Card Right: Laguna Weekuri */}
-                <button
-                  type="button"
-                  onClick={() => setActivePostcard(2)}
-                  aria-label="Lihat kartu pos Laguna Weekuri"
-                  className="hidden sm:block absolute -right-10 bottom-10 w-56 aspect-[4/3] rounded-lg overflow-hidden border-4 border-surface-card shadow-lg rotate-12 hover:rotate-6 hover:scale-105 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] bg-surface-tint cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <img
-                    src="/images/dest_laguna_weekuri.jpg"
-                    alt="Laguna Weekuri, Sumba"
-                    className="w-full h-full object-cover"
-                  />
-                </button>
-
-                {/* Foreground Hero Postcard */}
-                <Link
-                  to={currentPostcard.to}
-                  className="block relative z-10 rounded-xl overflow-hidden border-[6px] border-surface-card shadow-2xl bg-surface-card group"
-                >
-                  <div className="aspect-[4/3] overflow-hidden bg-surface-tint">
-                    <motion.img
-                      key={currentPostcard.img}
-                      src={currentPostcard.img}
-                      alt={currentPostcard.alt}
-                      initial={{ opacity: shouldReduceMotion ? 1 : 0.45 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: shouldReduceMotion ? 0 : 0.35, ease: CINEMATIC_EASE }}
-                      className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-                    />
-                  </div>
-                  <div className="px-5 py-4 flex items-center justify-between gap-3 bg-surface-card">
-                    <div className="flex flex-col">
-                      <span className="font-title text-title-md text-ink">
-                        {currentPostcard.title}
-                      </span>
-                      <span className="font-label text-label-md text-on-surface-muted">
-                        {currentPostcard.meta}
-                      </span>
-                    </div>
-                    <span className="rounded-full bg-surface-tint text-primary px-3.5 py-1.5 font-label text-label-md font-semibold tabular-nums shrink-0">
-                      {currentPostcard.price}
-                    </span>
-                  </div>
-                </Link>
-              </div>
-
-              {/* Postcard Selector Dots */}
-              <div
-                className="relative z-10 flex items-center gap-2 mt-5 rounded-full bg-surface-card/90 px-3 py-1.5 shadow-sm"
-                role="tablist"
-                aria-label="Pilih kartu pos destinasi"
-              >
-                {HERO_POSTCARDS.map((card, index) => {
-                  const isActive = index === activePostcard
-                  return (
-                    <button
-                      key={card.title}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-label={card.title}
-                      onClick={() => setActivePostcard(index)}
-                      className={cn(
-                        'h-2.5 rounded-full transition-[width,background-color] duration-200 ease-out cursor-pointer',
-                        isActive ? 'w-7 bg-primary' : 'w-2.5 bg-outline hover:bg-primary/60',
-                      )}
-                    />
-                  )
-                })}
-              </div>
+              <HeroCarousel destinations={destinations} />
             </motion.div>
           </div>
         </div>
@@ -421,6 +312,7 @@ export function Home() {
               <option value="flores">Flores</option>
               <option value="sumba">Sumba</option>
               <option value="alor">Alor</option>
+              <option value="adonara">Adonara</option>
             </select>
           </label>
 

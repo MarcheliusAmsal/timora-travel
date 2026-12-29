@@ -1,0 +1,56 @@
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+
+const STORAGE_KEY = 'timora_wishlist_ids'
+const DEFAULT_WISHLIST = ['dest-labuan-bajo', 'dest-pulau-padar']
+
+const WishlistContext = createContext(null)
+
+export function WishlistProvider({ children }) {
+  const [wishlistIds, setWishlistIds] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY)
+      if (!saved) return DEFAULT_WISHLIST
+      const parsed = JSON.parse(saved)
+      return Array.isArray(parsed) ? parsed : DEFAULT_WISHLIST
+    } catch {
+      return DEFAULT_WISHLIST
+    }
+  })
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(wishlistIds))
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  }, [wishlistIds])
+
+  const value = useMemo(() => {
+    const toggleWishlist = (id) => {
+      setWishlistIds((prev) =>
+        prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+      )
+    }
+
+    const clearWishlist = () => setWishlistIds([])
+    const isWishlisted = (id) => wishlistIds.includes(id)
+
+    return {
+      wishlistIds,
+      wishlistCount: wishlistIds.length,
+      isWishlisted,
+      toggleWishlist,
+      clearWishlist,
+    }
+  }, [wishlistIds])
+
+  return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>
+}
+
+export function useWishlist() {
+  const ctx = useContext(WishlistContext)
+  if (!ctx) {
+    throw new Error('useWishlist must be used within a WishlistProvider')
+  }
+  return ctx
+}

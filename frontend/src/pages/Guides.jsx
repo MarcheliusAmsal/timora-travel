@@ -84,28 +84,31 @@ const CHECKLIST_GROUPS = [
       { id: 'sail-3', label: 'Sepatu atau sandal trekking dengan grip kuat untuk Pulau Padar' },
       { id: 'sail-4', label: 'Handuk mikrofiber cepat kering dan pakaian renang cadangan' },
       { id: 'sail-5', label: 'Obat anti mabuk laut serta kantong kedap air untuk pakaian basah' },
+      { id: 'sail-6', label: 'Topi lebar dan botol minum isi ulang selama di dek kapal' },
     ],
   },
   {
     id: 'gunung',
-    label: 'Sunrise & Darat',
+    label: 'Trekking & Darat',
     items: [
       { id: 'mnt-1', label: 'Jaket tahan angin atau fleece hangat (suhu subuh Kelimutu 10–14°C)' },
       { id: 'mnt-2', label: 'Senter kecil atau headlamp untuk berjalan menuju titik sunrise' },
       { id: 'mnt-3', label: 'Botol minum isi ulang (tumbler) untuk mengurangi plastik sekali pakai' },
       { id: 'mnt-4', label: 'Powerbank berkapasitas besar untuk rute darat lintas kabupaten' },
       { id: 'mnt-5', label: 'Jas hujan ponco ringan sebagai antisipasi gerimis pegunungan' },
+      { id: 'mnt-6', label: 'Sepatu trekking anti slip dan kaus kaki panjang cadangan' },
     ],
   },
   {
     id: 'budaya',
-    label: 'Desa Adat',
+    label: 'Umum & Etika',
     items: [
       { id: 'clt-1', label: 'Pakaian sopan menutup bahu dan lutut saat memasuki area upacara' },
       { id: 'clt-2', label: 'Uang tunai pecahan kecil untuk kopi lokal, tenun, dan donasi adat' },
       { id: 'clt-3', label: 'Tas kecil (daypack) 20–30L untuk trekking ringan ke Wae Rebo' },
-      { id: 'clt-4', label: 'Kaus kaki panjang dan perlengkapan mandi ukuran perjalanan' },
+      { id: 'clt-4', label: 'Salinan KTP digital dan perlengkapan mandi ukuran perjalanan' },
       { id: 'clt-5', label: 'Kantong khusus sampah pribadi selama berada di desa dan jalur hutan' },
+      { id: 'clt-6', label: 'Obat pribadi, plester luka, serta tisu basah non-alkohol' },
     ],
   },
 ]
@@ -209,7 +212,10 @@ export function Guides() {
     <div className="bg-surface overflow-x-clip flex flex-col">
       <section className="bg-surface pt-10 pb-8 md:pt-14 md:pb-10 border-b border-outline-subtle/70">
         <div className="max-w-7xl mx-auto px-6 flex flex-col gap-5">
-          <FadeInView duration={0.5} className="flex flex-col gap-4 max-w-3xl">
+          <FadeInView duration={0.5} className="flex flex-col gap-3 max-w-3xl">
+            <span className="font-script text-xl md:text-2xl text-primary leading-snug pr-1">
+              Bekal sebelum berangkat
+            </span>
             <h1 className="font-display text-display-lg-mobile md:text-display-lg text-ink">
               Panduan Wisata NTT
             </h1>
@@ -449,21 +455,21 @@ export function Guides() {
         className="bg-surface-tint/60 border-y border-outline-subtle py-14 md:py-16"
       >
         <div className="max-w-7xl mx-auto px-6 flex flex-col gap-8">
-          <FadeInView className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="flex flex-col gap-2 max-w-2xl">
-              <span className="font-label text-label-md uppercase tracking-[0.08em] text-primary font-semibold">
-                Checklist Lapangan Interaktif
-              </span>
-              <h2 className="font-headline text-headline-lg text-ink">
-                Daftar Perlengkapan Sebelum Berangkat
-              </h2>
-              <p className="font-body text-body-md text-on-surface-muted">
-                Tandai barang bawaan sesuai jenis perjalananmu di NTT agar tidak ada
-                perlengkapan penting yang tertinggal.
-              </p>
-            </div>
+          <FadeInView className="flex flex-col gap-2 max-w-2xl">
+            <span className="font-label text-label-md uppercase tracking-[0.08em] text-primary font-semibold">
+              Checklist Lapangan Interaktif
+            </span>
+            <h2 className="font-headline text-headline-lg text-ink">
+              Daftar Perlengkapan Sebelum Berangkat
+            </h2>
+            <p className="font-body text-body-md text-on-surface-muted">
+              Tandai barang bawaan sesuai jenis perjalananmu di NTT agar tidak ada
+              perlengkapan penting yang tertinggal.
+            </p>
+          </FadeInView>
 
-            <div className="flex flex-wrap items-center gap-2">
+          <FadeInView delay={0.05} className="flex flex-col gap-4">
+            <div className="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-1">
               {CHECKLIST_GROUPS.map((group) => {
                 const active = group.id === activeChecklistTab
                 return (
@@ -472,7 +478,7 @@ export function Guides() {
                     type="button"
                     onClick={() => setActiveChecklistTab(group.id)}
                     className={cn(
-                      'rounded-full px-4 py-2 font-label text-label-md font-semibold transition-colors cursor-pointer border',
+                      'whitespace-nowrap shrink-0 rounded-full px-4 py-2 font-label text-label-md font-semibold transition-colors cursor-pointer border',
                       active
                         ? 'bg-primary text-white border-primary shadow-sm'
                         : 'bg-surface-card text-ink-muted border-outline-subtle hover:border-primary/40 hover:text-ink',
@@ -483,10 +489,8 @@ export function Guides() {
                 )
               })}
             </div>
-          </FadeInView>
 
-          <FadeInView delay={0.05}>
-            <div className="rounded-xl bg-surface-card border border-outline-subtle p-6 md:p-8 shadow-[var(--shadow-coastal)] flex flex-col gap-6">
+            <div className="rounded-3xl bg-surface-card border border-slate-200/80 p-6 md:p-8 shadow-[0_10px_30px_rgba(15,40,75,0.06)] flex flex-col gap-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-col gap-1">
                   <h3 className="font-title text-title-lg text-ink">
@@ -615,7 +619,7 @@ export function Guides() {
         >
           <div className="px-6 py-12 md:px-12 md:py-14 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-white">
             <div className="flex flex-col gap-2.5 max-w-2xl">
-              <p className="font-script text-script-lg text-soft-mist">
+              <p className="font-script text-2xl md:text-3xl text-soft-mist leading-snug pr-1">
                 Siap menyusun perjalanan?
               </p>
               <h2 className="font-headline text-headline-lg text-white">
@@ -638,7 +642,7 @@ export function Guides() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="bg-white/15 border-white/35 text-white hover:bg-white hover:text-ink backdrop-blur-sm"
+                  className="bg-white/25 border-white/75 text-white hover:bg-white hover:text-ink backdrop-blur-sm shadow-sm"
                 >
                   Jelajahi Destinasi
                 </Button>

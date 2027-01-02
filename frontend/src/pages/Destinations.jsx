@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight,
-  Compass,
   Heart,
   MapPin,
   Plane,
@@ -29,7 +28,9 @@ const CINEMATIC_EASE = [0.22, 1, 0.36, 1]
 
 const REGION_OPTIONS = [
   { value: 'all', label: 'Semua Wilayah' },
-  { value: 'flores', label: 'Flores & Komodo' },
+  { value: 'labuan-bajo', label: 'Labuan Bajo & Komodo' },
+  { value: 'kelimutu-ende', label: 'Kelimutu & Ende' },
+  { value: 'flores', label: 'Seluruh Flores' },
   { value: 'adonara', label: 'Adonara' },
   { value: 'sumba', label: 'Sumba' },
   { value: 'alor', label: 'Alor' },
@@ -46,10 +47,13 @@ const CATEGORY_OPTIONS = [
 
 const REGION_ALIAS_MAP = {
   flores: 'flores',
-  'flores-barat': 'flores',
-  'flores-tengah': 'flores',
-  'kelimutu-ende': 'flores',
-  komodo: 'flores',
+  'labuan-bajo': 'labuan-bajo',
+  'flores-barat': 'labuan-bajo',
+  komodo: 'labuan-bajo',
+  'kelimutu-ende': 'kelimutu-ende',
+  kelimutu: 'kelimutu-ende',
+  ende: 'kelimutu-ende',
+  'flores-tengah': 'kelimutu-ende',
   adonara: 'adonara',
   'flores timur': 'adonara',
   meko: 'adonara',
@@ -74,11 +78,18 @@ const CATEGORY_ALIAS_MAP = {
 
 const REGION_GUIDE_CARDS = [
   {
-    key: 'flores',
-    title: 'Flores & Komodo',
-    gateway: 'LBJ / ENE',
+    key: 'labuan-bajo',
+    title: 'Labuan Bajo & Komodo',
+    gateway: 'LBJ',
     season: 'Apr – Okt',
-    summary: 'Perpaduan sailing phinisi TN Komodo, kawah Kelimutu, dan desa adat Wae Rebo.',
+    summary: 'Sailing phinisi Pulau Padar, Pink Beach, Manta Point, dan habitat komodo.',
+  },
+  {
+    key: 'kelimutu-ende',
+    title: 'Kelimutu & Ende',
+    gateway: 'ENE',
+    season: 'Mei – Sep',
+    summary: 'Sunrise kawah tiga warna Danau Kelimutu, Desa Moni, dan Wae Rebo.',
   },
   {
     key: 'adonara',
@@ -155,7 +166,12 @@ export function Destinations() {
     const keyword = query.trim().toLowerCase()
     const matches = destinations.filter((dest) => {
       const matchRegion =
-        activeRegion === 'all' || dest.filterRegion === activeRegion
+        activeRegion === 'all' ||
+        (activeRegion === 'labuan-bajo'
+          ? dest.region === 'flores-barat'
+          : activeRegion === 'kelimutu-ende'
+            ? dest.region === 'kelimutu-ende' || dest.region === 'flores-tengah'
+            : dest.filterRegion === activeRegion)
       const matchCategory =
         activeCategory === 'all' || dest.filterCategory === activeCategory
       const matchQuery =
@@ -185,17 +201,16 @@ export function Destinations() {
     query.trim().length > 0 ||
     sortBy !== 'featured'
 
-  const regionCount = REGION_OPTIONS.length - 1
+  const regionCount = REGION_GUIDE_CARDS.length
 
   return (
     <div className="bg-surface overflow-x-clip flex flex-col">
       <section className="bg-surface pt-10 pb-8 md:pt-12 md:pb-9 border-b border-outline-subtle/70">
         <div className="max-w-7xl mx-auto px-6">
-          <FadeInView duration={0.48} className="flex flex-col gap-4 max-w-3xl">
-            <Badge variant="mist" className="w-fit px-3.5 py-1.5">
-              <Compass className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-              Katalog Destinasi NTT
-            </Badge>
+          <FadeInView duration={0.48} className="flex flex-col gap-3 max-w-3xl">
+            <span className="font-script text-xl md:text-2xl text-primary leading-snug pr-1">
+              Jelajahi Kepulauan Timur
+            </span>
 
             <h1 className="font-display text-display-lg-mobile md:text-display-lg text-ink">
               Destinasi Wisata NTT
@@ -425,7 +440,7 @@ export function Destinations() {
 
           <StaggerGrid
             staggerDelay={0.06}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
           >
             {REGION_GUIDE_CARDS.map((card) => {
               const isSelected = activeRegion === card.key
@@ -490,7 +505,7 @@ export function Destinations() {
         >
           <div className="px-6 py-12 md:px-12 md:py-14 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-white">
             <div className="flex flex-col gap-2.5 max-w-2xl">
-              <p className="font-script text-script-lg text-soft-mist">
+              <p className="font-script text-2xl md:text-3xl text-soft-mist leading-snug pr-1">
                 Sudah menentukan tujuan?
               </p>
               <h2 className="font-headline text-headline-lg text-white">

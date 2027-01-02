@@ -275,6 +275,46 @@ const GUIDE_ARTICLES = {
       { id: 'et-4', label: 'Sediakan uang tunai untuk membeli kopi atau karya lokal warga' },
     ],
   },
+  'panduan-pulau-adonara-meko-watotena': {
+    sections: [
+      {
+        id: 'akses-larantuka-adonara',
+        heading: '1. Cara Menyeberang dari Larantuka ke Pulau Adonara',
+        paragraphs: [
+          'Gerbang udara utama menuju Pulau Adonara adalah Bandara Gewayantana di Larantuka (LKA), Kabupaten Flores Timur. Dari Pelabuhan Larantuka, penyeberangan menggunakan kapal motor rakyat menuju Pelabuhan Tobilota memakan waktu sekitar 15–20 menit, atau sekitar 1 jam bila langsung menuju Waiwerang.',
+          'Setibanya di Adonara, kamu dapat menyewa kendaraan lokal atau mengikuti rute open trip untuk menyusuri jalan pesisir menuju Desa Nelerereng (Pantai Watotena) serta Dusun Meko di Kecamatan Witihama sebagai titik tolak perahu menuju gosong pasir timbul.',
+        ],
+        highlights: [
+          { label: 'Bandara Tujuan', value: 'Bandara Gewayantana Larantuka (LKA)' },
+          { label: 'Penyeberangan Laut', value: 'Kapal motor 15 menit (Tobilota) / 1 jam (Waiwerang)' },
+          { label: 'Durasi Ideal', value: '2H1M hingga 3H2M termasuk tenun ikat Kewatek' },
+        ],
+      },
+      {
+        id: 'pasir-timbul-meko',
+        heading: '2. Menyesuaikan Jadwal Air Surut di Pasir Timbul Meko',
+        paragraphs: [
+          'Pasir Timbul Meko adalah gundukan pasir putih bersemburat merah muda yang hanya muncul ke permukaan saat air laut surut. Karena tidak selalu terlihat sepanjang hari, koordinasikan jam berangkat perahu nelayan Suku Bajo di Dusun Meko dengan tabel pasang surut setempat.',
+          'Datanglah pada pagi atau sore hari antara bulan April hingga Oktober agar cuaca cerah, ombak tenang, dan warna biru-toska perairan sekitar terlihat jernih.',
+        ],
+        tip: 'Tidak tersedia warung maupun toilet di atas gosong pasir timbul Meko. Siapkan air minum pribadi, dry bag untuk elektronik, topi, dan tabir surya reef-safe sebelum naik perahu.',
+      },
+      {
+        id: 'pantai-watotena',
+        heading: '3. Menggabungkan Rute dengan Pantai Watotena',
+        paragraphs: [
+          'Pantai Watotena di Desa Nelerereng menawarkan hamparan pasir putih yang berpadu kontras dengan gugusan batuan vulkanik hitam besar menyerupai perahu di tepi laut. Suasananya tenang dan sangat cocok dikunjungi pada sore hari sembari menunggu waktu istirahat di homestay sekitar Waiwerang.',
+        ],
+      },
+    ],
+    checklist: [
+      { id: 'ad-1', label: 'Cek jadwal penerbangan ke Larantuka (LKA) dan kapal motor ke Tobilota' },
+      { id: 'ad-2', label: 'Konfirmasi jam air surut setempat sebelum menyewa perahu ke Meko' },
+      { id: 'ad-3', label: 'Bawa air minum, topi, dry bag, dan tabir surya reef-safe' },
+      { id: 'ad-4', label: 'Gunakan alas kaki nyaman untuk berjalan di bebatuan Pantai Watotena' },
+      { id: 'ad-5', label: 'Siapkan uang tunai pecahan kecil untuk sewa perahu dan kuliner lokal' },
+    ],
+  },
 }
 
 function getFallbackArticle(guide) {
@@ -714,7 +754,7 @@ function GuideDetailContent({ guide }) {
             </div>
 
             <div className="rounded-xl bg-surface-tint border border-outline-subtle p-6 flex flex-col gap-3">
-              <p className="font-script text-[26px] leading-[32px] font-semibold text-primary">
+              <p className="font-script text-[26px] leading-snug pr-1 font-semibold text-primary">
                 Ingin lebih praktis?
               </p>
               <p className="font-body text-body-md text-on-surface-muted">

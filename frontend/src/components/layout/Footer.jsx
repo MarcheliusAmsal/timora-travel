@@ -9,6 +9,7 @@ const FOOTER_COLUMNS = [
       { label: 'Labuan Bajo', to: '/destinasi/labuan-bajo-komodo' },
       { label: 'Danau Kelimutu', to: '/destinasi/danau-kelimutu' },
       { label: 'Wae Rebo', to: '/destinasi/desa-adat-wae-rebo' },
+      { label: 'Adonara', to: '/destinasi/pasir-timbul-meko' },
       { label: 'Kepulauan Alor', to: '/destinasi/kepulauan-alor' },
     ],
   },
@@ -34,9 +35,9 @@ const FOOTER_COLUMNS = [
     title: 'Timora',
     links: [
       { label: 'Tentang Kami', to: '/tentang' },
-      { label: 'FAQ', to: '/open-trip#faq' },
-      { label: 'Syarat & Ketentuan', to: '/tentang#sumber-referensi' },
-      { label: 'Kebijakan Privasi', to: '/tentang#sumber-referensi' },
+      { label: 'FAQ', to: '/faq' },
+      { label: 'Syarat & Ketentuan', to: '/syarat-ketentuan' },
+      { label: 'Kebijakan Privasi', to: '/kebijakan-privasi' },
     ],
   },
 ]
@@ -105,7 +106,7 @@ function YoutubeBrandIcon({ className }) {
 export function Footer({ variant = 'editorial' }) {
   if (variant === 'compact') {
     return (
-      <footer className="w-full border-t border-outline-subtle bg-surface-card">
+      <footer className="w-full border-t border-outline-subtle bg-surface-card print:hidden">
         <div className="max-w-[1160px] mx-auto px-5 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
             <Link to="/" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
@@ -113,18 +114,18 @@ export function Footer({ variant = 'editorial' }) {
             </Link>
             <span className="text-outline" aria-hidden="true">·</span>
             <p className="font-label text-label-md text-ink-muted">
-              © 2026 Timora — Referensi Wisata Lokal NTT.
+              © 2027 Timora — Referensi Wisata Lokal NTT.
             </p>
           </div>
 
           <nav aria-label="Tautan Bantuan" className="flex flex-wrap items-center gap-5 font-label text-label-md text-ink-muted">
-            <Link to="/tentang#sumber-referensi" className="hover:text-primary transition-colors">
+            <Link to="/syarat-ketentuan" className="hover:text-primary transition-colors">
               Syarat &amp; Ketentuan
             </Link>
-            <Link to="/tentang#sumber-referensi" className="hover:text-primary transition-colors">
+            <Link to="/kebijakan-privasi" className="hover:text-primary transition-colors">
               Kebijakan Privasi
             </Link>
-            <Link to="/open-trip#faq" className="hover:text-primary transition-colors">
+            <Link to="/faq" className="hover:text-primary transition-colors">
               Bantuan &amp; FAQ
             </Link>
           </nav>
@@ -223,7 +224,7 @@ export function Footer({ variant = 'editorial' }) {
         </div>
 
         <p className="mt-6 text-center font-label text-label-md text-on-surface-muted">
-          © 2026 Timora — Referensi Wisata Lokal NTT.
+          © 2027 Timora — Referensi Wisata Lokal NTT.
         </p>
       </div>
 

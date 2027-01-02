@@ -77,4 +77,18 @@ export const guides = [
     excerpt:
       'Panduan praktis menghormati upacara penyambutan, aturan dokumentasi di Wae Rebo dan Kampung Bena, serta etika menjaga terumbu karang.',
   },
+  {
+    id: 'guide-adonara-meko',
+    slug: 'panduan-pulau-adonara-meko-watotena',
+    category: 'Transportasi & Rute',
+    readTime: '5 menit baca',
+    updatedAt: 'Januari 2027',
+    featured: false,
+    image:
+      'https://commons.wikimedia.org/wiki/Special:FilePath/South_coast_of_Flores_Island%2C_Indonesia%2C_20250824_1240_3138.jpg?width=1200',
+    imageAlt: 'Garis pantai alami kepulauan Flores Timur di sekitar Pulau Adonara',
+    title: 'Panduan Singkat ke Pulau Adonara: Pasir Timbul Meko & Pantai Watotena',
+    excerpt:
+      'Cara menyeberang dari Bandara Gewayantana Larantuka ke Pulau Adonara, waktu terbaik melihat pasir timbul saat surut, serta tips menjelajah Pantai Watotena.',
+  },
 ]

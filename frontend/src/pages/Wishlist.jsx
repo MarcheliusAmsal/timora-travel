@@ -319,7 +319,7 @@ export function Wishlist() {
           <FadeInView duration={0.5}>
             <div className="rounded-2xl md:rounded-3xl bg-white/85 backdrop-blur-md border border-white/90 shadow-sm p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
               <div className="lg:col-span-7 flex flex-col gap-2.5">
-                <span className="font-script text-[24px] md:text-[26px] leading-tight text-primary">
+                <span className="font-script text-[24px] md:text-[26px] leading-snug pr-1 text-primary">
                   Jurnal Perjalanan NTT
                 </span>
                 <h1 className="font-display text-[30px] leading-[1.18] sm:text-[36px] md:text-[42px] font-bold text-ink tracking-[-0.02em]">
@@ -343,25 +343,35 @@ export function Wishlist() {
                   </div>
 
                   {uniqueRegions.length > 0 ? (
-                    <div className="flex flex-wrap items-center gap-2">
-                      {uniqueRegions.map((region, idx) => (
-                        <div key={region} className="inline-flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-slate-200/80 px-2.5 py-1.5 shadow-[0_2px_8px_rgba(15,40,75,0.04)]">
-                            <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-primary text-white font-label text-[10px] font-bold tabular-nums shrink-0">
-                              {padTwo(idx + 1)}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 min-w-fit">
+                        {uniqueRegions.map((region, idx) => (
+                          <div key={region} className="inline-flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-slate-200/80 px-2.5 py-1.5 shadow-[0_2px_8px_rgba(15,40,75,0.04)]">
+                              <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-primary text-white font-label text-[10px] font-bold tabular-nums shrink-0">
+                                {padTwo(idx + 1)}
+                              </span>
+                              <span className="font-label text-[12px] font-medium text-ink">
+                                {region}
+                              </span>
                             </span>
-                            <span className="font-label text-[12px] font-medium text-ink">
-                              {region}
-                            </span>
-                          </span>
-                          {idx < uniqueRegions.length - 1 && (
-                            <ArrowRight
-                              className="w-3.5 h-3.5 text-primary/60 shrink-0"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </div>
-                      ))}
+                            {idx < uniqueRegions.length - 1 && (
+                              <ArrowRight
+                                className="w-3.5 h-3.5 text-primary/60 shrink-0"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                      {uniqueRegions.length === 1 && (
+                        <Link
+                          to="/destinasi"
+                          className="font-label text-[11.5px] font-medium text-primary hover:underline"
+                        >
+                          Tambah pulau lain untuk merangkai rute →
+                        </Link>
+                      )}
                     </div>
                   ) : (
                     <p className="font-body text-[13px] text-ink-muted">
@@ -531,7 +541,7 @@ export function Wishlist() {
                             type="button"
                             onClick={() => handleRemoveItem(item)}
                             aria-label={`Hapus ${item.title} dari wishlist`}
-                            className="w-9 h-9 rounded-xl border border-slate-200/80 text-slate-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer"
+                            className="w-9 h-9 rounded-xl border border-slate-300/80 text-slate-500 hover:text-red-500 hover:border-red-200 hover:bg-red-50 flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
@@ -638,6 +648,12 @@ export function Wishlist() {
                     *Estimasi gabungan biaya open trip per orang, belum termasuk
                     tiket pesawat
                   </p>
+                  {savedItems.some((item) => item.priceAmount === 0) && (
+                    <p className="font-label text-[11px] leading-relaxed text-primary/90 bg-white/75 border border-blue-100 rounded-lg px-2.5 py-1.5">
+                      Item berlabel &ldquo;Termasuk Sailing&rdquo; sudah masuk dalam
+                      durasi rute dan tidak menambah nominal dua kali.
+                    </p>
+                  )}
                 </div>
 
                 <div className="mt-5 flex flex-col gap-2.5">
@@ -659,9 +675,9 @@ export function Wishlist() {
                   </Link>
                 </div>
 
-                <p className="mt-4 pt-3.5 border-t border-slate-200/70 flex items-center gap-2 font-body text-[11.5px] text-ink-muted">
-                  <Info className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
-                  <span>Data tersimpan lokal di perangkatmu tanpa perlu akun.</span>
+                <p className="mt-4 pt-3.5 border-t border-slate-200/70 flex items-start gap-2 font-body text-[11.5px] text-ink-muted leading-snug">
+                  <Info className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>Tersimpan lokal di perangkatmu tanpa akun.</span>
                 </p>
               </div>
             </aside>

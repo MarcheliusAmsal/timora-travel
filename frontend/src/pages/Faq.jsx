@@ -4,13 +4,11 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight,
   ChevronDown,
-  HelpCircle,
   RotateCcw,
   Search,
   X,
 } from 'lucide-react'
 import { FadeInView } from '@/components/motion'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -161,11 +159,10 @@ export function Faq() {
     <div className="bg-surface overflow-x-clip flex flex-col">
       <section className="bg-surface pt-10 pb-8 md:pt-14 md:pb-10 border-b border-outline-subtle/70">
         <div className="max-w-4xl mx-auto px-6">
-          <FadeInView duration={0.45} className="flex flex-col gap-4">
-            <Badge variant="mist" className="w-fit px-3.5 py-1.5">
-              <HelpCircle className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-              Pusat Bantuan Timora
-            </Badge>
+          <FadeInView duration={0.45} className="flex flex-col gap-3">
+            <span className="font-script text-xl md:text-2xl text-primary leading-snug pr-1">
+              Jawaban singkat &amp; jelas
+            </span>
             <h1 className="font-display text-display-lg-mobile md:text-display-lg text-ink">
               Pertanyaan yang Sering Diajukan (FAQ)
             </h1>

@@ -1,7 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowRight, FileText, Lock, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ShieldCheck } from 'lucide-react'
 import { FadeInView } from '@/components/motion'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -76,15 +75,10 @@ export function Terms({ mode }) {
     <div className="bg-surface overflow-x-clip flex flex-col">
       <section className="bg-surface pt-10 pb-8 md:pt-14 md:pb-10 border-b border-outline-subtle/70">
         <div className="max-w-5xl mx-auto px-6 flex flex-col gap-5">
-          <FadeInView duration={0.45} className="flex flex-col gap-4 max-w-3xl">
-            <Badge variant="mist" className="w-fit px-3.5 py-1.5">
-              {isPrivacy ? (
-                <Lock className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-              ) : (
-                <FileText className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-              )}
-              Dokumen Informasi Timora
-            </Badge>
+          <FadeInView duration={0.45} className="flex flex-col gap-3 max-w-3xl">
+            <span className="font-script text-xl md:text-2xl text-primary leading-snug pr-1">
+              Transparansi &amp; kenyamanan
+            </span>
             <h1 className="font-display text-display-lg-mobile md:text-display-lg text-ink">
               {isPrivacy ? 'Kebijakan Privasi' : 'Syarat & Ketentuan'}
             </h1>

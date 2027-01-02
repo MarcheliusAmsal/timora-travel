@@ -406,7 +406,10 @@ export function OpenTrip() {
         </div>
 
         <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 pb-10 md:pt-16 md:pb-12 flex flex-col gap-7 md:gap-9">
-          <FadeInView duration={0.55} className="max-w-3xl flex flex-col gap-4">
+          <FadeInView duration={0.55} className="max-w-3xl flex flex-col gap-3">
+            <span className="font-script text-xl md:text-2xl text-soft-mist leading-snug pr-1">
+              Perjalanan terkurasi tanpa ribet
+            </span>
             <h1 className="font-display text-[32px] leading-[1.15] sm:text-[42px] md:text-[50px] font-bold text-white tracking-[-0.02em] text-balance">
               Jelajahi Keajaiban NTT Tanpa Ribet Menyusun Rute
             </h1>
@@ -562,31 +565,37 @@ export function OpenTrip() {
       >
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex flex-col gap-2.5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            {/* One-click region pills (horizontal scroll on mobile) */}
-            <div
-              role="group"
-              aria-label="Filter wilayah open trip"
-              className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 -mx-1 px-1"
-            >
-              {regionOptions.map((region) => {
-                const isActive = activeRegion === region
-                return (
-                  <button
-                    key={region}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => updateParams({ region })}
-                    className={cn(
-                      'whitespace-nowrap rounded-full px-3.5 py-1.5 font-label text-[12.5px] font-semibold border transition-colors duration-150 shrink-0 cursor-pointer',
-                      isActive
-                        ? 'bg-primary text-white border-primary shadow-sm'
-                        : 'bg-white text-ink-muted border-slate-200 hover:border-primary/40 hover:text-ink',
-                    )}
-                  >
-                    {region}
-                  </button>
-                )
-              })}
+            {/* One-click region pills with subtle right fade mask */}
+            <div className="relative min-w-0 flex-1 lg:pr-4">
+              <div
+                role="group"
+                aria-label="Filter wilayah open trip"
+                className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 pr-6"
+              >
+                {regionOptions.map((region) => {
+                  const isActive = activeRegion === region
+                  return (
+                    <button
+                      key={region}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => updateParams({ region })}
+                      className={cn(
+                        'whitespace-nowrap rounded-full px-3.5 py-1.5 font-label text-[12.5px] font-semibold border transition-colors duration-150 shrink-0 cursor-pointer',
+                        isActive
+                          ? 'bg-primary text-white border-primary shadow-sm'
+                          : 'bg-white text-ink-muted border-slate-200 hover:border-primary/40 hover:text-ink',
+                      )}
+                    >
+                      {region}
+                    </button>
+                  )
+                })}
+              </div>
+              <div
+                className="pointer-events-none hidden lg:block absolute inset-y-0 right-4 w-8 bg-gradient-to-l from-white/95 to-transparent"
+                aria-hidden="true"
+              />
             </div>
 
             {/* Right controls: Sort + View Mode + Reset */}
@@ -739,174 +748,331 @@ export function OpenTrip() {
                   </div>
                 </div>
               ) : (
-                <StaggerGrid
-                  key={`${rawQuery}-${activeRegion}-${activeMonth}-${activeDuration}-${activeCategory}-${sortBy}`}
-                  staggerDelay={0.04}
-                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7"
-                >
-                  {filteredTrips.map((trip) => {
-                    const saved = isWishlisted(trip.id)
-                    const nearest = nearestScheduleByTrip.get(trip.id) || null
-                    const isFull = trip.status === 'Penuh' || Boolean(nearest?.isFull)
-                    const quota = getQuotaStyle(
-                      trip.status,
-                      nearest?.remainingSeats,
-                      isFull,
-                    )
-                    const bookingHref = nearest
-                      ? `/booking/${trip.slug}?jadwal=${encodeURIComponent(nearest.id)}`
-                      : `/booking/${trip.slug}`
+                (() => {
+                  const hasFeaturedAdonara =
+                    filteredTrips.length === 7 &&
+                    filteredTrips.some((t) => t.id === 'trip-adonara-3h2n')
+                  const gridTrips = hasFeaturedAdonara
+                    ? filteredTrips.filter((t) => t.id !== 'trip-adonara-3h2n')
+                    : filteredTrips
+                  const featuredTrip = hasFeaturedAdonara
+                    ? filteredTrips.find((t) => t.id === 'trip-adonara-3h2n')
+                    : null
 
-                    return (
-                      <StaggerItem key={trip.id} className="h-full">
-                        <article className="group h-full bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-[0_6px_24px_rgba(15,40,75,0.05)] hover:shadow-[0_14px_36px_rgba(15,40,75,0.10)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col">
-                          <div className="relative aspect-[16/10] overflow-hidden bg-surface-tint">
-                            <Link
-                              to={`/open-trip/${trip.slug}`}
-                              className="block w-full h-full"
-                              aria-label={`Lihat detail ${trip.title}`}
-                            >
-                              <img
-                                src={trip.image}
-                                alt={trip.imageAlt || trip.title}
-                                loading="lazy"
-                                className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
-                              />
-                              <span
-                                className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink/35 to-transparent"
-                                aria-hidden="true"
-                              />
-                            </Link>
+                  return (
+                    <div className="flex flex-col gap-7">
+                      <StaggerGrid
+                        key={`${rawQuery}-${activeRegion}-${activeMonth}-${activeDuration}-${activeCategory}-${sortBy}`}
+                        staggerDelay={0.04}
+                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7"
+                      >
+                        {gridTrips.map((trip) => {
+                          const saved = isWishlisted(trip.id)
+                          const nearest = nearestScheduleByTrip.get(trip.id) || null
+                          const isFull = trip.status === 'Penuh' || Boolean(nearest?.isFull)
+                          const quota = getQuotaStyle(
+                            trip.status,
+                            nearest?.remainingSeats,
+                            isFull,
+                          )
+                          const bookingHref = nearest
+                            ? `/booking/${trip.slug}?jadwal=${encodeURIComponent(nearest.id)}`
+                            : `/booking/${trip.slug}`
 
-                            <span
-                              className={cn(
-                                'absolute top-3.5 left-3.5 inline-flex items-center rounded-full backdrop-blur-md border px-3 py-1 font-label text-[11.5px] font-semibold shadow-sm',
-                                quota.badgeClass,
-                              )}
-                            >
-                              {quota.label}
-                            </span>
+                          return (
+                            <StaggerItem key={trip.id} className="h-full">
+                              <article className="group h-full bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-[0_6px_24px_rgba(15,40,75,0.05)] hover:shadow-[0_14px_36px_rgba(15,40,75,0.10)] hover:-translate-y-0.5 transition-[transform,box-shadow] duration-200 flex flex-col">
+                                <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-surface-tint">
+                                  <Link
+                                    to={`/open-trip/${trip.slug}`}
+                                    className="block w-full h-full"
+                                    aria-label={`Lihat detail ${trip.title}`}
+                                  >
+                                    <img
+                                      src={trip.image}
+                                      alt={trip.imageAlt || trip.title}
+                                      loading="lazy"
+                                      className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                                    />
+                                    <span
+                                      className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink/35 to-transparent"
+                                      aria-hidden="true"
+                                    />
+                                  </Link>
 
-                            <motion.button
-                              type="button"
-                              whileTap={shouldReduceMotion ? undefined : { scale: 0.85 }}
-                              onClick={() => toggleWishlist(trip.id)}
-                              aria-pressed={saved}
-                              aria-label={
-                                saved
-                                  ? `Hapus ${trip.title} dari Wishlist`
-                                  : `Simpan ${trip.title} ke Wishlist`
-                              }
-                              className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 hover:bg-white backdrop-blur-md text-ink hover:text-primary flex items-center justify-center shadow-sm transition-colors cursor-pointer"
-                            >
-                              <motion.span
-                                key={saved ? 'saved' : 'unsaved'}
-                                initial={shouldReduceMotion ? false : { scale: 0.72 }}
-                                animate={{ scale: 1 }}
-                                transition={{
-                                  type: 'spring',
-                                  stiffness: 460,
-                                  damping: 18,
-                                }}
-                                className="inline-flex"
-                              >
-                                <Heart
+                                  <span
+                                    className={cn(
+                                      'absolute top-3.5 left-3.5 inline-flex items-center rounded-full backdrop-blur-md border px-3 py-1 font-label text-[11.5px] font-semibold shadow-sm',
+                                      quota.badgeClass,
+                                    )}
+                                  >
+                                    {quota.label}
+                                  </span>
+
+                                  <motion.button
+                                    type="button"
+                                    whileTap={shouldReduceMotion ? undefined : { scale: 0.85 }}
+                                    onClick={() => toggleWishlist(trip.id)}
+                                    aria-pressed={saved}
+                                    aria-label={
+                                      saved
+                                        ? `Hapus ${trip.title} dari Wishlist`
+                                        : `Simpan ${trip.title} ke Wishlist`
+                                    }
+                                    className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 hover:bg-white backdrop-blur-md text-ink hover:text-primary flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+                                  >
+                                    <motion.span
+                                      key={saved ? 'saved' : 'unsaved'}
+                                      initial={shouldReduceMotion ? false : { scale: 0.72 }}
+                                      animate={{ scale: 1 }}
+                                      transition={{
+                                        type: 'spring',
+                                        stiffness: 460,
+                                        damping: 18,
+                                      }}
+                                      className="inline-flex"
+                                    >
+                                      <Heart
+                                        className={cn(
+                                          'w-4 h-4',
+                                          saved && 'text-primary fill-primary',
+                                        )}
+                                        aria-hidden="true"
+                                      />
+                                    </motion.span>
+                                  </motion.button>
+                                </div>
+
+                                <div className="p-5 flex-1 flex flex-col gap-3">
+                                  <div className="flex items-center justify-between gap-2 font-label text-[12px] text-ink-muted">
+                                    <span className="inline-flex items-center rounded-full bg-surface-tint text-primary border border-primary/15 px-2.5 py-0.5 font-semibold truncate">
+                                      {trip.region} • {trip.duration}
+                                    </span>
+                                    {trip.reviewCount > 0 && trip.rating > 0 && (
+                                      <span className="inline-flex items-center gap-1 text-ink shrink-0 tabular-nums">
+                                        <Star
+                                          className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
+                                          aria-hidden="true"
+                                        />
+                                        <span className="font-semibold">
+                                          {trip.rating.toFixed(1)}
+                                        </span>
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <h3 className="font-headline text-[19px] leading-snug font-bold text-ink line-clamp-2">
+                                    <Link
+                                      to={`/open-trip/${trip.slug}`}
+                                      className="hover:text-primary transition-colors"
+                                    >
+                                      {trip.title}
+                                    </Link>
+                                  </h3>
+
+                                  <div className="flex flex-col gap-1.5 font-body text-[13px] text-on-surface-muted">
+                                    <p className="inline-flex items-center gap-2">
+                                      <MapPin
+                                        className="w-3.5 h-3.5 text-primary shrink-0"
+                                        aria-hidden="true"
+                                      />
+                                      <span className="truncate">Start {trip.meetingPoint}</span>
+                                    </p>
+                                    <p className="inline-flex items-center gap-2">
+                                      <CalendarDays
+                                        className="w-3.5 h-3.5 text-primary shrink-0"
+                                        aria-hidden="true"
+                                      />
+                                      <span className="truncate">
+                                        {nearest ? nearest.dateLabel : trip.scheduleSummary}
+                                      </span>
+                                    </p>
+                                  </div>
+
+                                  <div className="mt-auto pt-4 border-t border-slate-100 flex items-end justify-between gap-3">
+                                    <div className="min-w-0">
+                                      <p className="font-label text-[11px] text-ink-muted">
+                                        Mulai dari
+                                      </p>
+                                      <p className="font-title text-[18px] leading-tight font-bold text-primary tabular-nums">
+                                        {formatRupiah(trip.price)}
+                                        <span className="font-body text-[12px] font-normal text-ink-muted">
+                                          {' '}
+                                          / peserta
+                                        </span>
+                                      </p>
+                                    </div>
+
+                                    <div className="flex items-center gap-2 shrink-0">
+                                      <Link
+                                        to={`/open-trip/${trip.slug}`}
+                                        className="font-label text-[13px] font-semibold text-ink-muted hover:text-primary px-2 py-2 transition-colors"
+                                      >
+                                        Detail
+                                      </Link>
+                                      <Link
+                                        to={isFull ? `/open-trip/${trip.slug}` : bookingHref}
+                                        className={cn(
+                                          'inline-flex items-center justify-center rounded-full px-4 py-2 font-label text-[13px] font-semibold transition-colors shadow-sm',
+                                          isFull
+                                            ? 'bg-slate-200 text-slate-600 hover:bg-slate-300'
+                                            : 'bg-primary hover:bg-primary-hover text-white',
+                                        )}
+                                      >
+                                        {isFull ? 'Penuh' : 'Booking'}
+                                      </Link>
+                                    </div>
+                                  </div>
+                                </div>
+                              </article>
+                            </StaggerItem>
+                          )
+                        })}
+                      </StaggerGrid>
+
+                      {/* Featured full-width horizontal card for Adonara (avoids orphan 7th card) */}
+                      {featuredTrip && (() => {
+                        const saved = isWishlisted(featuredTrip.id)
+                        const nearest = nearestScheduleByTrip.get(featuredTrip.id) || null
+                        const isFull =
+                          featuredTrip.status === 'Penuh' || Boolean(nearest?.isFull)
+                        const quota = getQuotaStyle(
+                          featuredTrip.status,
+                          nearest?.remainingSeats,
+                          isFull,
+                        )
+                        const bookingHref = nearest
+                          ? `/booking/${featuredTrip.slug}?jadwal=${encodeURIComponent(nearest.id)}`
+                          : `/booking/${featuredTrip.slug}`
+
+                        return (
+                          <FadeInView duration={0.5}>
+                            <article className="group bg-white border border-slate-200/80 rounded-3xl overflow-hidden shadow-[0_8px_28px_rgba(15,40,75,0.06)] hover:shadow-[0_14px_36px_rgba(15,40,75,0.10)] transition-[box-shadow] duration-200 grid grid-cols-1 lg:grid-cols-12">
+                              <div className="lg:col-span-5 relative aspect-[16/10] lg:aspect-auto lg:min-h-[280px] overflow-hidden bg-surface-tint">
+                                <Link
+                                  to={`/open-trip/${featuredTrip.slug}`}
+                                  className="block w-full h-full"
+                                  aria-label={`Lihat detail ${featuredTrip.title}`}
+                                >
+                                  <img
+                                    src={featuredTrip.image}
+                                    alt={featuredTrip.imageAlt || featuredTrip.title}
+                                    loading="lazy"
+                                    className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                                  />
+                                </Link>
+                                <span
                                   className={cn(
-                                    'w-4 h-4',
-                                    saved && 'text-primary fill-primary',
+                                    'absolute top-4 left-4 inline-flex items-center rounded-full backdrop-blur-md border px-3 py-1 font-label text-[11.5px] font-semibold shadow-sm',
+                                    quota.badgeClass,
                                   )}
-                                  aria-hidden="true"
-                                />
-                              </motion.span>
-                            </motion.button>
-                          </div>
-
-                          <div className="p-5 flex-1 flex flex-col gap-3">
-                            <div className="flex items-center justify-between gap-2 font-label text-[12px] text-ink-muted">
-                              <span className="text-primary font-semibold truncate">
-                                {trip.region} • {trip.duration}
-                              </span>
-                              {trip.reviewCount > 0 && trip.rating > 0 && (
-                                <span className="inline-flex items-center gap-1 text-ink shrink-0 tabular-nums">
-                                  <Star
-                                    className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
+                                >
+                                  {quota.label}
+                                </span>
+                                <motion.button
+                                  type="button"
+                                  whileTap={shouldReduceMotion ? undefined : { scale: 0.85 }}
+                                  onClick={() => toggleWishlist(featuredTrip.id)}
+                                  aria-pressed={saved}
+                                  aria-label={
+                                    saved
+                                      ? `Hapus ${featuredTrip.title} dari Wishlist`
+                                      : `Simpan ${featuredTrip.title} ke Wishlist`
+                                  }
+                                  className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 hover:bg-white backdrop-blur-md text-ink hover:text-primary flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+                                >
+                                  <Heart
+                                    className={cn(
+                                      'w-4 h-4',
+                                      saved && 'text-primary fill-primary',
+                                    )}
                                     aria-hidden="true"
                                   />
-                                  <span className="font-semibold">
-                                    {trip.rating.toFixed(1)}
-                                  </span>
-                                </span>
-                              )}
-                            </div>
-
-                            <h3 className="font-headline text-[19px] leading-snug font-bold text-ink line-clamp-2">
-                              <Link
-                                to={`/open-trip/${trip.slug}`}
-                                className="hover:text-primary transition-colors"
-                              >
-                                {trip.title}
-                              </Link>
-                            </h3>
-
-                            <div className="flex flex-col gap-1.5 font-body text-[13px] text-on-surface-muted">
-                              <p className="inline-flex items-center gap-2">
-                                <MapPin
-                                  className="w-3.5 h-3.5 text-primary shrink-0"
-                                  aria-hidden="true"
-                                />
-                                <span className="truncate">Start {trip.meetingPoint}</span>
-                              </p>
-                              <p className="inline-flex items-center gap-2">
-                                <CalendarDays
-                                  className="w-3.5 h-3.5 text-primary shrink-0"
-                                  aria-hidden="true"
-                                />
-                                <span className="truncate">
-                                  {nearest ? nearest.dateLabel : trip.scheduleSummary}
-                                </span>
-                              </p>
-                            </div>
-
-                            <div className="mt-auto pt-4 border-t border-slate-100 flex items-end justify-between gap-3">
-                              <div className="min-w-0">
-                                <p className="font-label text-[11px] text-ink-muted">
-                                  Mulai dari
-                                </p>
-                                <p className="font-title text-[18px] leading-tight font-bold text-primary tabular-nums">
-                                  {formatRupiah(trip.price)}
-                                  <span className="font-body text-[12px] font-normal text-ink-muted">
-                                    {' '}
-                                    /orang
-                                  </span>
-                                </p>
+                                </motion.button>
                               </div>
 
-                              <div className="flex items-center gap-2 shrink-0">
-                                <Link
-                                  to={`/open-trip/${trip.slug}`}
-                                  className="font-label text-[13px] font-semibold text-ink-muted hover:text-primary px-2 py-2 transition-colors"
-                                >
-                                  Detail
-                                </Link>
-                                <Link
-                                  to={isFull ? `/open-trip/${trip.slug}` : bookingHref}
-                                  className={cn(
-                                    'inline-flex items-center justify-center rounded-full px-4 py-2 font-label text-[13px] font-semibold transition-colors shadow-sm',
-                                    isFull
-                                      ? 'bg-slate-200 text-slate-600 hover:bg-slate-300'
-                                      : 'bg-primary hover:bg-primary-hover text-white',
-                                  )}
-                                >
-                                  {isFull ? 'Penuh' : 'Booking'}
-                                </Link>
+                              <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5">
+                                <div className="flex flex-col gap-3">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="inline-flex items-center rounded-full bg-surface-tint text-primary border border-primary/15 px-3 py-1 font-label text-[11.5px] font-semibold">
+                                      Rute Unggulan • {featuredTrip.region}
+                                    </span>
+                                    <span className="inline-flex items-center rounded-full bg-slate-50 text-ink-muted border border-slate-200/80 px-3 py-1 font-label text-[11.5px] font-medium">
+                                      {featuredTrip.category} · {featuredTrip.duration}
+                                    </span>
+                                  </div>
+
+                                  <h3 className="font-headline text-[24px] sm:text-[28px] leading-tight font-bold text-ink">
+                                    <Link
+                                      to={`/open-trip/${featuredTrip.slug}`}
+                                      className="hover:text-primary transition-colors"
+                                    >
+                                      {featuredTrip.title}
+                                    </Link>
+                                  </h3>
+
+                                  <p className="font-body text-[14.5px] leading-relaxed text-on-surface-muted max-w-2xl">
+                                    {featuredTrip.summary}
+                                  </p>
+
+                                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-body text-[13.5px] text-on-surface-muted pt-1">
+                                    <span className="inline-flex items-center gap-2">
+                                      <MapPin
+                                        className="w-4 h-4 text-primary shrink-0"
+                                        aria-hidden="true"
+                                      />
+                                      Start {featuredTrip.meetingPoint}
+                                    </span>
+                                    <span className="inline-flex items-center gap-2">
+                                      <CalendarDays
+                                        className="w-4 h-4 text-primary shrink-0"
+                                        aria-hidden="true"
+                                      />
+                                      {nearest
+                                        ? nearest.dateLabel
+                                        : featuredTrip.scheduleSummary}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <div className="pt-4 border-t border-slate-100 flex flex-wrap items-end justify-between gap-4">
+                                  <div>
+                                    <p className="font-label text-[11px] text-ink-muted">
+                                      Mulai dari
+                                    </p>
+                                    <p className="font-title text-[22px] leading-tight font-bold text-primary tabular-nums">
+                                      {formatRupiah(featuredTrip.price)}
+                                      <span className="font-body text-[12.5px] font-normal text-ink-muted">
+                                        {' '}
+                                        / peserta
+                                      </span>
+                                    </p>
+                                  </div>
+
+                                  <div className="flex items-center gap-3">
+                                    <Link
+                                      to={`/open-trip/${featuredTrip.slug}`}
+                                      className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-ink px-5 py-2.5 font-label text-[13.5px] font-semibold transition-colors"
+                                    >
+                                      Detail
+                                    </Link>
+                                    <Link
+                                      to={isFull ? `/open-trip/${featuredTrip.slug}` : bookingHref}
+                                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary hover:bg-primary-hover text-white px-6 py-2.5 font-label text-[13.5px] font-semibold shadow-sm transition-colors"
+                                    >
+                                      <span>{isFull ? 'Penuh' : 'Booking'}</span>
+                                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                                    </Link>
+                                  </div>
+                                </div>
                               </div>
-                            </div>
-                          </div>
-                        </article>
-                      </StaggerItem>
-                    )
-                  })}
-                </StaggerGrid>
+                            </article>
+                          </FadeInView>
+                        )
+                      })()}
+                    </div>
+                  )
+                })()
               )}
             </div>
           </motion.section>

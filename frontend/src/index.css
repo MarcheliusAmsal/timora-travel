@@ -168,8 +168,36 @@
 
 .text-script-lg {
   font-size: 32px;
-  line-height: 42px;
+  line-height: 44px;
   font-weight: 600;
+}
+
+/* Global Timora handwriting accent font — generous leading & right padding to avoid descender/italic clipping */
+.font-script {
+  font-family: var(--font-script);
+  line-height: 1.4;
+  padding-right: 0.25rem;
+}
+
+/* Hide scrollbars subtly on horizontal pill strips while keeping scroll usable */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Print cleanup for Booking summary */
+@media print {
+  header,
+  footer,
+  .print-hidden {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
 }
 
 /* Sticky glassmorphism navbar finishing matching Stitch */

@@ -18,11 +18,11 @@ export function TripCard({ trip, wishlisted = false, onToggleWishlist, className
   return (
     <article
       className={cn(
-        'group rounded-lg bg-surface-card border border-outline-subtle overflow-hidden shadow-[var(--shadow-coastal)] hover:shadow-md transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-1 flex flex-col',
+        'group rounded-2xl bg-surface-card border border-slate-200/75 overflow-hidden shadow-[0_6px_24px_rgba(15,40,75,0.05)] hover:shadow-[0_14px_32px_rgba(15,40,75,0.09)] transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 flex flex-col h-full',
         className,
       )}
     >
-      <div className="relative aspect-[16/10] overflow-hidden bg-surface-tint">
+      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-surface-tint">
         <img
           src={trip.image}
           alt={trip.imageAlt || trip.title}
@@ -75,7 +75,7 @@ export function TripCard({ trip, wishlisted = false, onToggleWishlist, className
           )}
         </div>
 
-        <h3 className="font-headline text-[20px] leading-[28px] font-semibold text-ink mb-3">
+        <h3 className="font-headline text-[20px] leading-[28px] font-semibold text-ink mb-3 line-clamp-2">
           {trip.title}
         </h3>
 
@@ -93,11 +93,11 @@ export function TripCard({ trip, wishlisted = false, onToggleWishlist, className
         <div className="mt-auto pt-3 border-t border-outline-subtle flex items-end justify-between gap-3">
           <div>
             <p className="font-label text-label-md text-on-surface-muted">Mulai dari</p>
-            <p className="font-title text-title-lg font-semibold text-ink tabular-nums">
+            <p className="font-title text-title-lg font-bold text-primary tabular-nums">
               {formatRupiah(trip.price)}
               <span className="font-body text-label-md text-on-surface-muted font-normal">
                 {' '}
-                / pax
+                / peserta
               </span>
             </p>
           </div>

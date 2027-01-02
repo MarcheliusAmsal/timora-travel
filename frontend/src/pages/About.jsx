@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
-  BookOpen,
   Compass,
   Database,
   Eye,
@@ -10,7 +9,6 @@ import {
   Lock,
   MapPin,
   ReceiptText,
-  ShieldCheck,
   Sparkles,
   Users,
 } from 'lucide-react'
@@ -20,7 +18,6 @@ import {
   StaggerGrid,
   StaggerItem,
 } from '@/components/motion'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { destinations } from '@/data/destinations'
 import { trips } from '@/data/trips'
@@ -57,20 +54,20 @@ const REGIONS_COVERED = [
   {
     name: 'Flores Barat & TN Komodo',
     gateway: 'Bandara LBJ',
-    focus: 'Sailing phinisi, Pulau Padar, Pink Beach, dan trekking komodo.',
+    focus: 'Sailing phinisi, Pulau Padar, Pink Beach, Manta Point, dan trekking komodo.',
     to: '/destinasi/labuan-bajo-komodo',
   },
   {
-    name: 'Kelimutu & Ende',
-    gateway: 'Bandara ENE',
-    focus: 'Sunrise kawah tiga warna, Desa Moni, dan kampung adat Wologai.',
+    name: 'Kelimutu, Ende & Wae Rebo',
+    gateway: 'ENE / LBJ',
+    focus: 'Sunrise kawah tiga warna, Desa Moni, dan trekking rumah adat Mbaru Niang.',
     to: '/destinasi/danau-kelimutu',
   },
   {
-    name: 'Flores Tengah & Wae Rebo',
-    gateway: 'Bandara LBJ',
-    focus: 'Trekking pegunungan Manggarai, Mbaru Niang, dan sawah Cancar.',
-    to: '/destinasi/desa-adat-wae-rebo',
+    name: 'Pulau Adonara',
+    gateway: 'Bandara LKA',
+    focus: 'Gosong pasir timbul Meko dan hamparan batu vulkanik hitam di Pantai Watotena.',
+    to: '/destinasi/pasir-timbul-meko',
   },
   {
     name: 'Sumba Timur & Barat Daya',
@@ -135,11 +132,12 @@ const REFERENCE_BLOCKS = [
 ]
 
 export function About() {
+  const uniqueRegionsCount = new Set(destinations.map((item) => item.filterRegion)).size
   const stats = [
     { value: `${destinations.length}`, label: 'Destinasi Terkurasi' },
+    { value: `${uniqueRegionsCount}`, label: 'Kawasan Utama NTT' },
     { value: `${trips.length}`, label: 'Paket Open Trip' },
     { value: `${guides.length}`, label: 'Panduan Lapangan' },
-    { value: '6', label: 'Wilayah Utama NTT' },
   ]
 
   return (
@@ -171,14 +169,6 @@ export function About() {
           </nav>
 
           <FadeInView duration={0.55} className="flex flex-col gap-4 max-w-3xl">
-            <Badge
-              variant="outline"
-              className="w-fit bg-white/15 border-white/30 text-white backdrop-blur-sm px-3.5 py-1.5"
-            >
-              <Compass className="w-3.5 h-3.5 text-soft-mist" aria-hidden="true" />
-              Tentang Kami
-            </Badge>
-
             <h1 className="font-display text-display-lg-mobile md:text-display-lg text-white text-balance">
               Referensi Wisata &amp; Open Trip NTT yang Jujur dan Tenang
             </h1>
@@ -189,7 +179,7 @@ export function About() {
               rute, musim, dan estimasi biaya yang ringkas serta mudah dipahami.
             </p>
 
-            <p className="font-script text-script-lg text-soft-mist">
+            <p className="font-script text-2xl md:text-3xl text-soft-mist leading-snug pr-1">
               “Kenali pulaunya, hormati tradisinya, nikmati setiap perjalanan.”
             </p>
           </FadeInView>
@@ -236,8 +226,8 @@ export function About() {
           </FadeInView>
 
           <FadeInView direction="left" duration={0.6} delay={0.08} className="lg:col-span-6">
-            <div className="grid grid-cols-12 gap-4 items-stretch">
-              <div className="col-span-7 rounded-xl overflow-hidden border border-outline-subtle shadow-[var(--shadow-coastal)] aspect-[4/5] bg-surface-tint">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch">
+              <div className="sm:col-span-7 rounded-2xl overflow-hidden border border-outline-subtle shadow-[var(--shadow-coastal)] aspect-[16/10] sm:aspect-[4/5] bg-surface-tint">
                 <img
                   src="/images/dest_danau_kelimutu.jpg"
                   alt="Tiga kawah vulkanik Danau Kelimutu di Ende, Flores"
@@ -245,8 +235,8 @@ export function About() {
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="col-span-5 flex flex-col gap-4">
-                <div className="flex-1 rounded-xl overflow-hidden border border-outline-subtle shadow-[var(--shadow-coastal)] min-h-[160px] bg-surface-tint">
+              <div className="sm:col-span-5 flex flex-col gap-4">
+                <div className="rounded-2xl overflow-hidden border border-outline-subtle shadow-[var(--shadow-coastal)] aspect-[16/10] sm:aspect-auto sm:flex-1 sm:min-h-[160px] bg-surface-tint">
                   <img
                     src="/images/dest_pink_beach.jpg"
                     alt="Pantai pasir merah muda Pink Beach di Taman Nasional Komodo"
@@ -254,12 +244,12 @@ export function About() {
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <div className="rounded-xl bg-surface-tint border border-outline-subtle p-5 flex flex-col gap-1.5">
+                <div className="rounded-2xl bg-surface-tint border border-outline-subtle p-5 flex flex-col gap-1.5">
                   <Sparkles className="w-5 h-5 text-primary" aria-hidden="true" />
                   <p className="font-title text-title-md text-ink">
                     Kurasi Bernuansa Lokal
                   </p>
-                  <p className="font-body text-body-md text-on-surface-muted">
+                  <p className="font-body text-body-md text-on-surface-muted leading-relaxed">
                     Fokus pada keindahan alam, budaya, dan ketenangan tempo perjalanan di NTT.
                   </p>
                 </div>
@@ -273,12 +263,12 @@ export function About() {
         <div className="max-w-7xl mx-auto px-6 flex flex-col gap-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <FadeInView duration={0.55}>
-              <article className="h-full rounded-xl bg-surface-card border border-outline-subtle p-7 md:p-8 shadow-[var(--shadow-coastal)] flex flex-col gap-3">
+              <article className="h-full rounded-2xl bg-surface-card border border-slate-200/75 p-6 md:p-7 shadow-[0_6px_24px_rgba(15,40,75,0.05)] flex flex-col gap-3">
                 <span className="w-10 h-10 rounded-full bg-soft-mist text-primary flex items-center justify-center">
                   <Eye className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <h2 className="font-headline text-headline-md text-ink">Visi Kami</h2>
-                <p className="font-body text-body-lg text-on-surface-muted leading-relaxed">
+                <p className="font-body text-body-md text-on-surface-muted leading-relaxed">
                   Menjadi rujukan wisata Nusa Tenggara Timur yang paling mudah diakses,
                   jujur secara informasi, dan membantu menumbuhkan perjalanan domestik yang
                   lebih bertanggung jawab terhadap alam serta masyarakat lokal.
@@ -287,12 +277,12 @@ export function About() {
             </FadeInView>
 
             <FadeInView duration={0.55} delay={0.08}>
-              <article className="h-full rounded-xl bg-surface-card border border-outline-subtle p-7 md:p-8 shadow-[var(--shadow-coastal)] flex flex-col gap-3">
+              <article className="h-full rounded-2xl bg-surface-card border border-slate-200/75 p-6 md:p-7 shadow-[0_6px_24px_rgba(15,40,75,0.05)] flex flex-col gap-3">
                 <span className="w-10 h-10 rounded-full bg-soft-mist text-primary flex items-center justify-center">
                   <Compass className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <h2 className="font-headline text-headline-md text-ink">Misi Kami</h2>
-                <p className="font-body text-body-lg text-on-surface-muted leading-relaxed">
+                <p className="font-body text-body-md text-on-surface-muted leading-relaxed">
                   Menyajikan katalog destinasi dan jadwal open trip terstruktur, memisahkan
                   fakta lapangan dari ekspektasi berlebihan, serta membuka ruang perencanaan
                   yang praktis bagi siapa saja yang ingin mengenal pesona timur Indonesia.
@@ -313,7 +303,7 @@ export function About() {
 
             <StaggerGrid
               staggerDelay={0.07}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+              className="grid grid-cols-1 md:grid-cols-2 gap-5"
             >
               {CORE_VALUES.map((item) => {
                 const Icon = item.icon
@@ -406,13 +396,6 @@ export function About() {
         >
           <div className="px-6 py-12 md:px-12 md:py-16 flex flex-col gap-8 text-white">
             <FadeInView className="flex flex-col gap-2.5 max-w-2xl">
-              <Badge
-                variant="outline"
-                className="w-fit bg-white/15 border-white/30 text-white backdrop-blur-sm"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-soft-mist" aria-hidden="true" />
-                Etika Wisata NTT
-              </Badge>
               <h2 className="font-headline text-headline-lg text-white">
                 Bepergian dengan Rasa Hormat terhadap Alam dan Tuan Rumah
               </h2>
@@ -475,7 +458,7 @@ export function About() {
         <FadeInView>
           <div className="rounded-xl bg-surface-tint border border-outline-subtle p-8 md:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="flex flex-col gap-2.5 max-w-2xl">
-              <p className="font-script text-script-lg text-primary">
+              <p className="font-script text-2xl md:text-3xl text-primary leading-snug pr-1">
                 Mulai rencanakan perjalananmu
               </p>
               <h2 className="font-headline text-headline-lg text-ink">
@@ -495,14 +478,8 @@ export function About() {
                 </Button>
               </Link>
               <Link to="/destinasi">
-                <Button variant="secondary" size="lg">
-                  Destinasi NTT
-                </Button>
-              </Link>
-              <Link to="/panduan">
                 <Button variant="outline" size="lg">
-                  <BookOpen className="w-4 h-4" aria-hidden="true" />
-                  <span>Panduan</span>
+                  Destinasi NTT
                 </Button>
               </Link>
             </div>

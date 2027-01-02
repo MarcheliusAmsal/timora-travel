@@ -1010,6 +1010,9 @@ function OpenTripDetailContent({ trip }) {
               )}
             </div>
 
+            <span className="font-script text-xl md:text-2xl text-soft-mist leading-snug pr-1">
+              Rincian perjalanan terkurasi
+            </span>
             <h1 className="font-display text-display-lg-mobile md:text-display-lg text-white text-balance">
               {trip.title}
             </h1>

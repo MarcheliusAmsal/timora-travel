@@ -594,6 +594,51 @@ const DESTINATION_DETAILS = {
       },
     ],
   },
+  'manta-point': {
+    editorialTitle: 'Manta Point, Perairan Jernih Habitat Pari Manta Komodo',
+    difficulty: 'Ringan – Sedang',
+    meetingPoint: 'Pelabuhan Labuan Bajo',
+    inclusions: 'Kapal phinisi / speed boat, alat snorkeling, pelampung & pemandu',
+    paragraphs: [
+      'Manta Point merupakan salah satu titik snorkeling paling ikonik di dalam kawasan Taman Nasional Komodo. Perairan dangkal berarus tenang di sini menjadi jalur makan alami pari manta (Mobula alfredi) yang sering melintas anggun di bawah permukaan air biru jernih.',
+      'Kunjungan ke Manta Point biasanya dirangkai dalam perjalanan sailing 3H2N maupun one day trip speed boat dari Labuan Bajo bersama Taka Makassar, Pink Beach, dan Pulau Padar.',
+    ],
+    gallery: [
+      { src: '/images/dest_manta_point.jpg', alt: 'Perairan biru jernih untuk snorkeling di Manta Point, TN Komodo' },
+      { src: '/images/dest_pink_beach.jpg', alt: 'Pantai pasir merah muda Pink Beach di rute sailing Komodo' },
+      { src: '/images/dest_pulau_padar.jpg', alt: 'Gugusan bukit sabana Pulau Padar di sekitar Manta Point' },
+      { src: '/images/dest_labuan_bajo.jpg', alt: 'Kapal phinisi menuju titik snorkeling Taman Nasional Komodo' },
+    ],
+    itinerary: [
+      {
+        title: 'Pelayaran dari Labuan Bajo & Briefing',
+        description:
+          'Berangkat dari Pelabuhan Labuan Bajo menggunakan kapal phinisi atau speed boat, dilanjutkan pengarahan etika berenang di dekat satwa laut.',
+      },
+      {
+        title: 'Snorkeling Manta Point & Taka Makassar',
+        description:
+          'Turun ke air dengan pelampung dan masker untuk mengamati pari manta dari jarak aman, lalu bersantai di pulau pasir timbul Taka Makassar.',
+      },
+    ],
+    accessTips: [
+      {
+        category: 'Akses / Bandara',
+        value: 'Bandara LBJ',
+        note: 'Termasuk dalam rute sailing 3H2N atau trip harian speed boat dari Labuan Bajo.',
+      },
+      {
+        category: 'Waktu Terbaik',
+        value: 'Apr – Okt',
+        note: 'Jarak pandang bawah laut cenderung cerah dan arus permukaan lebih bersahabat.',
+      },
+      {
+        category: 'Tips & Etika',
+        value: 'Jaga Jarak Aman',
+        note: 'Hindari menyentuh atau menghalangi jalur berenang pari manta dan gunakan reef-safe sunscreen.',
+      },
+    ],
+  },
 }
 
 function getFallbackDestinationDetail(destination, primaryTrip) {
@@ -956,9 +1001,15 @@ function DestinationDetailContent({ destination }) {
           </button>
         </div>
 
+        <div className="flex items-center justify-between gap-2 mt-3 sm:mt-4 mb-1.5">
+          <span className="font-label text-[11px] font-medium uppercase tracking-[0.08em] text-ink-muted">
+            Sorotan Rute &amp; Sekitarnya
+          </span>
+        </div>
+
         <div
           className={cn(
-            'grid gap-2.5 sm:gap-4 mt-3 sm:mt-4',
+            'grid gap-2.5 sm:gap-4',
             thumbItems.length === 2 ? 'grid-cols-2' : 'grid-cols-3',
           )}
         >
@@ -1165,7 +1216,7 @@ function DestinationDetailContent({ destination }) {
           <div className="order-3 lg:col-span-8 lg:col-start-1 lg:row-start-2 flex flex-col gap-8 md:gap-10">
             {/* Tentang Destinasi */}
             <FadeInView duration={0.55}>
-              <article className="flex flex-col gap-4">
+              <article className="rounded-2xl bg-white/65 backdrop-blur-[2px] border border-white/80 shadow-[0_6px_24px_rgba(15,40,75,0.04)] p-5 md:p-6 flex flex-col gap-4">
                 <h2 className="font-headline text-[26px] sm:text-[30px] leading-tight font-bold text-ink">
                   Tentang Destinasi
                 </h2>
@@ -1173,7 +1224,7 @@ function DestinationDetailContent({ destination }) {
                   {detail.paragraphs.map((paragraph, idx) => (
                     <p
                       key={idx}
-                      className="font-body text-[15.5px] sm:text-[16px] leading-[1.75] text-ink/85"
+                      className="font-body text-[15.5px] sm:text-[16px] leading-[1.75] text-ink/90"
                     >
                       {paragraph}
                     </p>
@@ -1274,7 +1325,10 @@ function DestinationDetailContent({ destination }) {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-8">
           <FadeInView duration={0.5}>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1">
+                <span className="font-script text-xl md:text-2xl text-primary leading-snug pr-1">
+                  Lanjutkan perjalananmu
+                </span>
                 <h2 className="font-headline text-[28px] sm:text-[32px] leading-tight font-bold text-ink">
                   Destinasi Lain di {regionDisplayName}
                 </h2>

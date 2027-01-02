@@ -43,7 +43,7 @@ export function NotFound() {
                 bisa kamu jelajahi.
               </p>
 
-              <p className="font-script text-[28px] leading-[36px] font-semibold text-primary">
+              <p className="font-script text-2xl sm:text-[28px] leading-snug pr-1 font-semibold text-primary">
                 “Arah baru sering membawa pemandangan yang lebih baik.”
               </p>
 
